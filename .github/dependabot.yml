@@ -1,6 +1,7 @@
-# Dependabot opens pull requests against "dev" (feature flow: dev -> main).
-# Security updates come as soon as an advisory exists. Version updates come once a week;
-# minor and patch updates are grouped into one pull request per ecosystem to keep the noise low.
+# Dependabot: security updates only.
+# "open-pull-requests-limit: 0" turns the weekly version updates off. Security updates still come as soon as an
+# advisory exists, as pull requests against "dev" (feature flow: dev -> main).
+# GitHub reads this file from the default branch (main).
 version: 2
 updates:
   - package-ecosystem: npm
@@ -8,36 +9,18 @@ updates:
     target-branch: dev
     schedule:
       interval: weekly
-      day: monday
-      time: "06:00"
-      timezone: Europe/Berlin
-    open-pull-requests-limit: 5
-    groups:
-      npm-minor-and-patch:
-        update-types: [minor, patch]
+    open-pull-requests-limit: 0
 
   - package-ecosystem: composer
     directory: /
     target-branch: dev
     schedule:
       interval: weekly
-      day: monday
-      time: "06:00"
-      timezone: Europe/Berlin
-    open-pull-requests-limit: 3
-    groups:
-      composer-minor-and-patch:
-        update-types: [minor, patch]
+    open-pull-requests-limit: 0
 
   - package-ecosystem: github-actions
     directory: /
     target-branch: dev
     schedule:
       interval: weekly
-      day: monday
-      time: "06:00"
-      timezone: Europe/Berlin
-    open-pull-requests-limit: 3
-    groups:
-      github-actions:
-        patterns: ["*"]
+    open-pull-requests-limit: 0
