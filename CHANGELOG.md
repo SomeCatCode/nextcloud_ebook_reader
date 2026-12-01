@@ -17,6 +17,9 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
   - Die neuen Texte sind in alle 12 Sprachen übersetzt.
 - **Reader: Meldung statt endlosem Ladesymbol bei eigener Content Security Policy.** Wenn der Webserver oder ein Reverse Proxy einen eigenen Header `Content-Security-Policy` sendet, der `blob:` in `frame-src` oder `worker-src` nicht erlaubt, blockiert der Browser den Reader. Bisher drehte sich das Ladesymbol ohne Ende. Jetzt zeigt der Reader die Meldung „Eine Sicherheitsregel des Webservers blockiert den Reader“ und nennt die Direktive, die `blob:` erlauben muss. Die Meldung ist in alle 12 Sprachen übersetzt. Die README beschreibt den Fall unter „Bekannte Einschränkungen“ ([#58](https://github.com/SomeCatCode/nextcloud_ebook_reader/issues/58)).
 
+### Geändert
+- Tests: Der Platzhalter für Doctrine (`tests/Unit/Service/DoctrineStubs.php`) kennt jetzt die Konstante `ParameterType::BINARY` und weitere Konstanten. Das Paket `nextcloud/ocp` für Nextcloud 35 verwendet diese Konstante seit Kurzem. Ohne sie sind 54 Tests im CI-Job für Nextcloud 35 fehlgeschlagen. Der Code der App ist nicht betroffen.
+
 ## 1.0.2 – 2026-11-25
 
 ### Hinzugefügt

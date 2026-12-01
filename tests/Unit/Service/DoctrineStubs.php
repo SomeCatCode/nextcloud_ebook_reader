@@ -16,12 +16,17 @@ namespace Doctrine\DBAL {
 			public const INTEGER = 1;
 			public const STRING = 2;
 			public const LARGE_OBJECT = 3;
+			public const BOOLEAN = 5;
+			public const BINARY = 16;
+			public const ASCII = 17;
 		}
 	}
 	if (!class_exists(ArrayParameterType::class, false)) {
 		final class ArrayParameterType {
 			public const INTEGER = 101;
 			public const STRING = 102;
+			public const ASCII = 117;
+			public const BINARY = 116;
 		}
 	}
 }
@@ -37,6 +42,10 @@ namespace Doctrine\DBAL\Types {
 			public const DATE_MUTABLE = 'date';
 			public const DATE_IMMUTABLE = 'date_immutable';
 			public const TIME_MUTABLE = 'time';
+			public const TIME_IMMUTABLE = 'time_immutable';
+			public const JSON = 'json';
+			public const BINARY = 'binary';
+			public const BLOB = 'blob';
 		}
 	}
 }
