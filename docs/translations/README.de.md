@@ -133,7 +133,7 @@ sudo -u www-data php occ ebookreader:scan --all
 
 ### Erste Schritte
 
-1. **Bücher ablegen:** Lege deine Bücher in den Ordner **`/Books`** (Standard). In den Einstellungen der App (unten links) kannst du andere oder mehrere Ordner wählen.
+1. **Bücher ablegen:** Lege deine Bücher in den Ordner **`/Books`** (Standard). Wenn dein Konto diesen Ordner nicht hat, dann lege ihn an oder wähle einen eigenen Ordner: Öffne die Einstellungen der App (unten links) und füge einen oder mehrere Bibliotheksordner hinzu.
 2. **Bibliothek scannen:** Klicke einmal auf **Bibliothek scannen**. Danach erkennt die App neue, geänderte und gelöschte Bücher automatisch.
 3. **Lesen:** Klicke ein Buch an und wähle **Lesen**, oder öffne das Buch direkt in der Dateien-App.
 4. **Metadaten ergänzen:** Der Eintrag „Benötigt Aufmerksamkeit“ in der Navigation zeigt Bücher ohne Genre, Tags und ähnliche Felder. Mit der Mehrfachauswahl ergänzt du viele Bücher auf einmal.
@@ -369,6 +369,7 @@ Keine. Die App kontaktiert keinen externen Dienst. Die App enthält keine Analys
 - Die App verändert MOBI/AZW3-Dateien nie. Die Metadaten dieser Dateien landen in der Sidecar-Datei.
 - In öffentlichen Freigabe-Links können Gäste keine Markierungen, Notizen oder Lesezeichen anlegen.
 - PDF ist bewusst nicht dabei. Nextcloud hat dafür einen eigenen Viewer.
+- **Eigene Content Security Policy im Webserver.** Der Reader zeigt Kapitel und Seiten in einem Frame mit einer `blob:`-Adresse. RAR- und 7z-Archive entpackt er in einem Worker mit einer `blob:`-Adresse. Die App erlaubt beides in der Policy, die Nextcloud sendet. Eine Standardinstallation braucht keine Änderung. Wenn dein Webserver oder Reverse Proxy einen zusätzlichen Header `Content-Security-Policy` sendet, wendet der Browser beide Policies an, und die strengere Regel gewinnt. Dann muss dein Header `blob:` in `frame-src` und in `worker-src` erlauben (oder in `child-src` oder `default-src`, wenn du nur diese setzt). Beispiel für Apache: `Header always set Content-Security-Policy "frame-src 'self' blob:; worker-src 'self' blob:;"`. Ohne `blob:` zeigt der Reader die Meldung „Eine Sicherheitsregel des Webservers blockiert den Reader“. Bis Version 1.0.2 drehte sich stattdessen das Ladesymbol ohne Ende.
 
 ## Danksagung
 

@@ -327,6 +327,8 @@ export type SidecarLocation = 'beside' | 'meta'
 
 export interface Settings {
 	libraryFolders: string[]
+	/** Library folders that do not exist (any more); the server rejects them when the settings are saved (server 1.0.3+) */
+	missingFolders?: string[]
 	reader: ReaderSettings
 	filenamePattern: string
 	/** Server resolves null to the default list from resources/genres.json on GET */

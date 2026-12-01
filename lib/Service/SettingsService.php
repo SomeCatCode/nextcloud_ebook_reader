@@ -12,6 +12,9 @@ namespace OCA\EbookReader\Service;
 use OCA\EbookReader\AppInfo\Application;
 use OCA\EbookReader\BackgroundJob\MoveSidecarsJob;
 use OCP\BackgroundJob\IJobList;
+use OCP\Files\Folder;
+use OCP\Files\IRootFolder;
+use OCP\Files\NotFoundException;
 use OCP\IConfig;
 
 /**
@@ -60,9 +63,16 @@ class SettingsService {
 	public const SIDECAR_LOCATIONS = ['beside', 'meta'];
 	public const DEFAULT_SIDECAR_LOCATION = 'beside';
 
+	/** The library folder of an account that has not saved its own list yet. */
+	public const DEFAULT_LIBRARY_FOLDER = '/Books';
+
+	/** @var array<string, bool> per request: user id => the default library folder exists */
+	private array $defaultFolderExists = [];
+
 	public function __construct(
 		private IConfig $config,
 		private ?IJobList $jobList = null,
+		private ?IRootFolder $rootFolder = null,
 	) {
 	}
 
@@ -76,12 +86,68 @@ class SettingsService {
 
 	/** @return array{libraryFolders: list<string>, reader: array<string, mixed>, filenamePattern: string, genreList: list<string>|null, metadataWriteMode: string, metadataTarget: string, sidecarLocation: string} */
 	public function get(string $userId): array {
+		$stored = $this->stored($userId);
+		$settings = $this->normalise($stored, true);
+		// The default folder only counts when it exists. An account without "/Books" (e.g. a Nextcloud set up in
+		// another language) starts with an empty list instead of a folder that can not be saved (issue #73).
+		if (!$this->hasOwnFolderList($stored) && !$this->defaultFolderExists($userId)) {
+			$settings['libraryFolders'] = [];
+		}
+		return $settings;
+	}
+
+	/**
+	 * The library folders that do not exist (any more), e.g. deleted or renamed in Files. The web UI marks them,
+	 * because the server rejects a list with a missing folder when the settings are saved.
+	 *
+	 * @param list<string> $folders user-relative paths as returned by get()
+	 * @return list<string>
+	 */
+	public function missingFolders(string $userId, array $folders): array {
+		if ($this->rootFolder === null) {
+			return [];
+		}
+		try {
+			$userFolder = $this->rootFolder->getUserFolder($userId);
+		} catch (\Throwable) {
+			return []; // storage not available: do not call folders missing that may only be unreachable
+		}
+		$missing = [];
+		foreach ($folders as $path) {
+			if ($path === '/') {
+				continue;
+			}
+			try {
+				if (!$userFolder->get(ltrim($path, '/')) instanceof Folder) {
+					$missing[] = $path;
+				}
+			} catch (NotFoundException) {
+				$missing[] = $path;
+			} catch (\Throwable) {
+				// unreachable (e.g. external storage offline) is not the same as missing
+			}
+		}
+		return $missing;
+	}
+
+	/** @return array<array-key, mixed> the stored settings as they are, without defaults */
+	private function stored(string $userId): array {
 		$raw = $this->config->getUserValue($userId, Application::APP_ID, self::KEY, '');
 		$stored = $raw === '' ? [] : json_decode($raw, true);
-		if (!is_array($stored)) {
-			$stored = [];
+		return is_array($stored) ? $stored : [];
+	}
+
+	/** @param array<array-key, mixed> $stored */
+	private function hasOwnFolderList(array $stored): bool {
+		return isset($stored['libraryFolders']) && is_array($stored['libraryFolders']);
+	}
+
+	private function defaultFolderExists(string $userId): bool {
+		if ($this->rootFolder === null) {
+			return true;
 		}
-		return $this->normalise($stored, true);
+		return $this->defaultFolderExists[$userId]
+			??= $this->missingFolders($userId, [self::DEFAULT_LIBRARY_FOLDER]) === [];
 	}
 
 	/**
@@ -118,6 +184,11 @@ class SettingsService {
 			$merged['sidecarLocation'] = $settings['sidecarLocation'];
 		}
 		$clean = $this->normalise($merged, false);
+		if (!array_key_exists('libraryFolders', $settings) && !$this->hasOwnFolderList($this->stored($userId))) {
+			// The account never chose its folders: keep it that way, so that the default folder counts as soon as it
+			// exists (e.g. after the first upload created "/Books"). Saving reader settings must not freeze the list.
+			unset($clean['libraryFolders']);
+		}
 		$this->config->setUserValue($userId, Application::APP_ID, self::KEY, json_encode($clean, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
 		if ($clean['sidecarLocation'] !== $current['sidecarLocation']) {
 			// the existing sidecars follow in the background (idempotent; the job reads the setting when it runs)
@@ -144,7 +215,7 @@ class SettingsService {
 				}
 			}
 		} else {
-			$folders = ['/Books'];
+			$folders = [self::DEFAULT_LIBRARY_FOLDER];
 		}
 
 		$reader = self::DEFAULT_READER;

@@ -8,6 +8,12 @@
 			]
 		},
 		{
+			"id": "\"{path}\" is not a folder. Remove it from the library folders, then save again.",
+			"files": [
+				"src/components/library/SettingsDialog.vue"
+			]
+		},
+		{
 			"id": "+ sub",
 			"files": [
 				"src/components/library/FilterBar.vue"
@@ -77,6 +83,12 @@
 			"id": "A plain tar archive of page images, without compression.",
 			"files": [
 				"src/convert/formats.ts"
+			]
+		},
+		{
+			"id": "A security rule of the web server blocks the reader",
+			"files": [
+				"src/views/ReaderView.vue"
 			]
 		},
 		{
@@ -3639,6 +3651,12 @@
 			]
 		},
 		{
+			"id": "The Content Security Policy of the web server does not allow \"blob:\" in the directive \"{directive}\". An administrator must add \"blob:\" to this directive.",
+			"files": [
+				"src/views/ReaderView.vue"
+			]
+		},
+		{
 			"id": "The annotation could not be deleted",
 			"files": [
 				"src/stores/annotations.ts"
@@ -3738,6 +3756,12 @@
 			"id": "The files are moved to the Nextcloud trash bin and can be restored under Files → Deleted files. Reading progress, rating and app-only tags are removed.",
 			"files": [
 				"src/components/library/DeleteBooksDialog.vue"
+			]
+		},
+		{
+			"id": "The folder \"{path}\" does not exist. Remove it from the library folders or create it in Files, then save again.",
+			"files": [
+				"src/components/library/SettingsDialog.vue"
 			]
 		},
 		{
@@ -3913,6 +3937,12 @@
 			"id": "This file is a read-only share. Only \"Save as copy\" is possible.",
 			"files": [
 				"src/views/EditorView.vue"
+			]
+		},
+		{
+			"id": "This folder does not exist. Remove it or create it in Files.",
+			"files": [
+				"src/components/library/SettingsDialog.vue"
 			]
 		},
 		{
