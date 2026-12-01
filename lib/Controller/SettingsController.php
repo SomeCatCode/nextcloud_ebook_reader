@@ -51,8 +51,9 @@ class SettingsController extends AbstractOCSController {
 	#[NoAdminRequired]
 	#[ApiRoute(verb: 'GET', url: '/api/v1/settings')]
 	public function get(): DataResponse {
-		/** @var EbookReaderSettings $s */
-		$s = $this->settings->get($this->uid());
+		$userId = $this->uid();
+		$s = $this->settings->get($userId);
+		$s['missingFolders'] = $this->settings->missingFolders($userId, $s['libraryFolders']);
 		return new DataResponse($s);
 	}
 
@@ -124,8 +125,10 @@ class SettingsController extends AbstractOCSController {
 			$update['sidecarLocation'] = $sidecarLocation;
 		}
 
-		/** @var EbookReaderSettings $result */
 		$result = $this->settings->set($userId, $update);
+		$folders = is_array($result['libraryFolders'] ?? null) ? array_values(array_filter($result['libraryFolders'], 'is_string')) : [];
+		$result['missingFolders'] = $this->settings->missingFolders($userId, $folders);
+		/** @var EbookReaderSettings $result */
 		return new DataResponse($result);
 	}
 
@@ -149,6 +152,8 @@ class SettingsController extends AbstractOCSController {
 			if (in_array('..', explode('/', $path), true)) {
 				throw new OCSBadRequestException('Invalid folder path');
 			}
+			// The web UI reads the two messages below to name the folder (src/components/library/settingsError.ts).
+			// Keep the texts in sync with it.
 			try {
 				$node = $path === '/' ? $userFolder : $userFolder->get($path);
 			} catch (NotFoundException) {

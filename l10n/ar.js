@@ -2,6 +2,7 @@ OC.L10N.register(
     "ebookreader",
     {
     "\"{path}\" already exists. Overwrite it?" : "«{path}» موجود بالفعل. هل تريد استبداله؟",
+    "\"{path}\" is not a folder. Remove it from the library folders, then save again." : "«{path}» ليس مجلدًا. أزله من مجلدات المكتبة، ثم احفظ مرة أخرى.",
     "+ sub" : "+ عناصر فرعية",
     "1920 px – phone and e-ink" : "1920 بكسل – الهاتف والحبر الإلكتروني",
     "2560 px – tablet and monitor" : "2560 بكسل – الجهاز اللوحي وشاشة الحاسوب",
@@ -605,6 +606,7 @@ OC.L10N.register(
     "The file seems to be damaged or is not a valid book." : "يبدو أن الملف تالف أو ليس كتابًا صالحًا.",
     "The file was changed in the meantime. Reload to get the latest version. Your unsaved changes will be lost." : "تغيّر الملف في هذه الأثناء. أعد التحميل للحصول على أحدث نسخة. ستفقد تغييراتك غير المحفوظة.",
     "The files are moved to the Nextcloud trash bin and can be restored under Files → Deleted files. Reading progress, rating and app-only tags are removed." : "تُنقل الملفات إلى سلة محذوفات Nextcloud ويمكن استعادتها من الملفات ← الملفات المحذوفة. تُزال بيانات تقدّم القراءة والتقييم والوسوم الخاصة بالتطبيق.",
+    "The folder \"{path}\" does not exist. Remove it from the library folders or create it in Files, then save again." : "المجلد «{path}» غير موجود. أزله من مجلدات المكتبة أو أنشئه في الملفات، ثم احفظ مرة أخرى.",
     "The folder is shared read-only as one Nextcloud share, including its books and subfolders. Everybody keeps their own reading progress." : "يُشارك المجلد للقراءة فقط كمشاركة Nextcloud واحدة، مع كتبه ومجلداته الفرعية. يحتفظ كل شخص بتقدّم قراءته الخاص.",
     "The folders stay tidy: all companion files of a directory go into its hidden \".meta\" folder." : "تبقى المجلدات مرتبة: تذهب جميع الملفات المصاحبة لدليل ما إلى مجلد «.meta» المخفي فيه.",
     "The images are already compressed, so the file is barely smaller than the other formats" : "الصور مضغوطة بالفعل، لذا لا يكاد الملف يكون أصغر من الصيغ الأخرى",
@@ -634,6 +636,7 @@ OC.L10N.register(
     "This deletes the Nextcloud share of the folder \"{path}\". The share ends for all files in the folder." : "سيتم حذف مشاركة Nextcloud للمجلد \"{path}\". تنتهي المشاركة لكل الملفات في المجلد.",
     "This file format can not be opened in the reader." : "لا يمكن فتح صيغة هذا الملف في القارئ.",
     "This file is a read-only share. Only \"Save as copy\" is possible." : "هذا الملف مشاركة للقراءة فقط. لا يمكن إلا «حفظ كنسخة».",
+    "This folder does not exist. Remove it or create it in Files." : "هذا المجلد غير موجود. أزله أو أنشئه في الملفات.",
     "This is the current format" : "هذه هي الصيغة الحالية",
     "This stops sharing the folder \"{path}\" with {name}. {name} loses all files in the folder." : "سيتوقف مشاركة المجلد \"{path}\" مع {name}. يفقد {name} كل الملفات في المجلد.",
     "This stops sharing the whole series \"{series}\" with {name}. {name} loses all books of the series." : "ستتوقف مشاركة السلسلة كاملة \"{series}\" مع {name}. يفقد {name} كل كتب السلسلة.",

@@ -1,6 +1,7 @@
 {
 	"translations": {
 		"\"{path}\" already exists. Overwrite it?": "\"{path}\"이(가) 이미 있습니다. 덮어쓸까요?",
+		"\"{path}\" is not a folder. Remove it from the library folders, then save again.": "\"{path}\"은(는) 폴더가 아닙니다. 라이브러리 폴더에서 제거한 다음 다시 저장하세요.",
 		"+ sub": "+ 하위 항목",
 		"1920 px – phone and e-ink": "1920 px – 휴대폰 및 전자잉크",
 		"2560 px – tablet and monitor": "2560 px – 태블릿 및 모니터",
@@ -604,6 +605,7 @@
 		"The file seems to be damaged or is not a valid book.": "파일이 손상되었거나 올바른 책이 아닌 것 같습니다.",
 		"The file was changed in the meantime. Reload to get the latest version. Your unsaved changes will be lost.": "그동안 파일이 변경되었습니다. 최신 버전을 가져오려면 다시 불러오세요. 저장하지 않은 변경 사항은 사라집니다.",
 		"The files are moved to the Nextcloud trash bin and can be restored under Files → Deleted files. Reading progress, rating and app-only tags are removed.": "파일은 Nextcloud 휴지통으로 이동하며 파일 → 삭제된 파일에서 복원할 수 있습니다. 읽기 진행률, 평점, 앱 전용 태그는 제거됩니다.",
+		"The folder \"{path}\" does not exist. Remove it from the library folders or create it in Files, then save again.": "\"{path}\" 폴더가 없습니다. 라이브러리 폴더에서 제거하거나 파일에서 폴더를 만든 다음 다시 저장하세요.",
 		"The folder is shared read-only as one Nextcloud share, including its books and subfolders. Everybody keeps their own reading progress.": "폴더를 책과 하위 폴더를 포함한 하나의 Nextcloud 공유로 읽기 전용 공유합니다. 읽기 진행률은 사용자마다 따로 저장됩니다.",
 		"The folders stay tidy: all companion files of a directory go into its hidden \".meta\" folder.": "폴더가 깔끔하게 유지됩니다. 디렉터리의 모든 부속 파일은 숨김 \".meta\" 폴더에 들어갑니다.",
 		"The images are already compressed, so the file is barely smaller than the other formats": "이미지가 이미 압축되어 있어 다른 형식보다 파일이 거의 작아지지 않습니다",
@@ -633,6 +635,7 @@
 		"This deletes the Nextcloud share of the folder \"{path}\". The share ends for all files in the folder.": "폴더 \"{path}\"의 Nextcloud 공유를 삭제합니다. 폴더의 모든 파일에 대한 공유가 끝납니다.",
 		"This file format can not be opened in the reader.": "이 파일 형식은 리더에서 열 수 없습니다.",
 		"This file is a read-only share. Only \"Save as copy\" is possible.": "이 파일은 읽기 전용 공유입니다. \"사본으로 저장\"만 할 수 있습니다.",
+		"This folder does not exist. Remove it or create it in Files.": "이 폴더가 없습니다. 제거하거나 파일에서 만드세요.",
 		"This is the current format": "현재 형식입니다",
 		"This stops sharing the folder \"{path}\" with {name}. {name} loses all files in the folder.": "{name} 님과 폴더 \"{path}\" 공유를 중지합니다. {name} 님은 폴더의 모든 파일에 접근할 수 없게 됩니다.",
 		"This stops sharing the whole series \"{series}\" with {name}. {name} loses all books of the series.": "{name} 님과 시리즈 \"{series}\" 전체 공유를 중지합니다. {name} 님은 시리즈의 모든 책에 접근할 수 없게 됩니다.",

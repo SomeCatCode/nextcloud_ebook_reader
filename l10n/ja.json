@@ -1,6 +1,7 @@
 {
 	"translations": {
 		"\"{path}\" already exists. Overwrite it?": "「{path}」は既に存在します。上書きしますか？",
+		"\"{path}\" is not a folder. Remove it from the library folders, then save again.": "「{path}」はフォルダーではありません。ライブラリのフォルダーから削除してから、もう一度保存してください。",
 		"+ sub": "+ 下位項目",
 		"1920 px – phone and e-ink": "1920 px – スマートフォンと電子ペーパー",
 		"2560 px – tablet and monitor": "2560 px – タブレットとモニター",
@@ -604,6 +605,7 @@
 		"The file seems to be damaged or is not a valid book.": "ファイルが破損しているか、有効な本ではないようです。",
 		"The file was changed in the meantime. Reload to get the latest version. Your unsaved changes will be lost.": "ファイルがその間に変更されました。最新のバージョンを取得するには再読み込みしてください。保存していない変更は失われます。",
 		"The files are moved to the Nextcloud trash bin and can be restored under Files → Deleted files. Reading progress, rating and app-only tags are removed.": "ファイルは Nextcloud のごみ箱に移動され、ファイル → 削除済みファイルから復元できます。読書の進捗、評価、アプリ内のみのタグは削除されます。",
+		"The folder \"{path}\" does not exist. Remove it from the library folders or create it in Files, then save again.": "フォルダー「{path}」は存在しません。ライブラリのフォルダーから削除するか、「ファイル」で作成してから、もう一度保存してください。",
 		"The folder is shared read-only as one Nextcloud share, including its books and subfolders. Everybody keeps their own reading progress.": "フォルダーは、本とサブフォルダーを含めて、1つのNextcloud共有として読み取り専用で共有されます。読書の進捗は各自で管理されます。",
 		"The folders stay tidy: all companion files of a directory go into its hidden \".meta\" folder.": "フォルダーがすっきり保たれます。ディレクトリ内のすべての付随ファイルは、そのディレクトリの隠し「.meta」フォルダーに保存されます。",
 		"The images are already compressed, so the file is barely smaller than the other formats": "画像は既に圧縮されているため、他の形式と比べてファイルはほとんど小さくなりません",
@@ -633,6 +635,7 @@
 		"This deletes the Nextcloud share of the folder \"{path}\". The share ends for all files in the folder.": "フォルダー「{path}」の Nextcloud 共有を削除します。フォルダー内のすべてのファイルの共有が終わります。",
 		"This file format can not be opened in the reader.": "このファイル形式はリーダーで開けません。",
 		"This file is a read-only share. Only \"Save as copy\" is possible.": "このファイルは読み取り専用の共有です。「コピーとして保存」のみ可能です。",
+		"This folder does not exist. Remove it or create it in Files.": "このフォルダーは存在しません。削除するか、「ファイル」で作成してください。",
 		"This is the current format": "これが現在の形式です",
 		"This stops sharing the folder \"{path}\" with {name}. {name} loses all files in the folder.": "フォルダー「{path}」と {name} の共有を停止します。{name} はフォルダー内のすべてのファイルを失います。",
 		"This stops sharing the whole series \"{series}\" with {name}. {name} loses all books of the series.": "シリーズ「{series}」全体と {name} の共有を停止します。{name} はシリーズのすべての本を失います。",

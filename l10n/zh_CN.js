@@ -2,6 +2,7 @@ OC.L10N.register(
     "ebookreader",
     {
     "\"{path}\" already exists. Overwrite it?" : "“{path}”已存在。要覆盖吗？",
+    "\"{path}\" is not a folder. Remove it from the library folders, then save again." : "“{path}”不是文件夹。请将其从书库文件夹中移除，然后重新保存。",
     "+ sub" : "+ 子项",
     "1920 px – phone and e-ink" : "1920 px – 手机和墨水屏",
     "2560 px – tablet and monitor" : "2560 px – 平板和显示器",
@@ -605,6 +606,7 @@ OC.L10N.register(
     "The file seems to be damaged or is not a valid book." : "文件似乎已损坏，或不是有效的书籍。",
     "The file was changed in the meantime. Reload to get the latest version. Your unsaved changes will be lost." : "文件在此期间已被更改。请重新加载以获取最新版本。你未保存的更改将会丢失。",
     "The files are moved to the Nextcloud trash bin and can be restored under Files → Deleted files. Reading progress, rating and app-only tags are removed." : "文件将被移入 Nextcloud 回收站，可在“文件 → 已删除文件”中恢复。阅读进度、评分和仅存于应用中的标签将被移除。",
+    "The folder \"{path}\" does not exist. Remove it from the library folders or create it in Files, then save again." : "文件夹“{path}”不存在。请将其从书库文件夹中移除，或在“文件”中创建该文件夹，然后重新保存。",
     "The folder is shared read-only as one Nextcloud share, including its books and subfolders. Everybody keeps their own reading progress." : "该文件夹（包括其中的书籍和子文件夹）作为一个 Nextcloud 共享以只读方式共享。每个人都保留自己的阅读进度。",
     "The folders stay tidy: all companion files of a directory go into its hidden \".meta\" folder." : "文件夹保持整洁：每个目录的所有附属文件都放在其隐藏的“.meta”文件夹中。",
     "The images are already compressed, so the file is barely smaller than the other formats" : "图像已经过压缩，因此文件几乎不比其他格式小",
@@ -634,6 +636,7 @@ OC.L10N.register(
     "This deletes the Nextcloud share of the folder \"{path}\". The share ends for all files in the folder." : "此操作会删除文件夹“{path}”的 Nextcloud 共享。文件夹中所有文件的共享都将结束。",
     "This file format can not be opened in the reader." : "无法在阅读器中打开此文件格式。",
     "This file is a read-only share. Only \"Save as copy\" is possible." : "此文件是只读共享。只能“另存为副本”。",
+    "This folder does not exist. Remove it or create it in Files." : "此文件夹不存在。请将其移除，或在“文件”中创建。",
     "This is the current format" : "这是当前格式",
     "This stops sharing the folder \"{path}\" with {name}. {name} loses all files in the folder." : "此操作会停止与 {name} 共享文件夹“{path}”。{name} 将失去该文件夹中的所有文件。",
     "This stops sharing the whole series \"{series}\" with {name}. {name} loses all books of the series." : "此操作会停止与 {name} 共享整个系列“{series}”。{name} 将失去该系列的所有书籍。",

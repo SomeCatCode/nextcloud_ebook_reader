@@ -107,6 +107,7 @@ namespace OCA\EbookReader;
  *     metadataWriteMode: string,
  *     metadataTarget: string,
  *     sidecarLocation: string,
+ *     missingFolders: list<string>,
  * }
  *
  * @psalm-type EbookReaderFolder = array{

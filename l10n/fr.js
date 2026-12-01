@@ -2,6 +2,7 @@ OC.L10N.register(
     "ebookreader",
     {
     "\"{path}\" already exists. Overwrite it?" : "« {path} » existe déjà. Voulez-vous l’écraser ?",
+    "\"{path}\" is not a folder. Remove it from the library folders, then save again." : "« {path} » n’est pas un dossier. Retirez-le des dossiers de la bibliothèque, puis enregistrez à nouveau.",
     "+ sub" : "+ sous-entrées",
     "1920 px – phone and e-ink" : "1920 px – téléphone et liseuse",
     "2560 px – tablet and monitor" : "2560 px – tablette et moniteur",
@@ -605,6 +606,7 @@ OC.L10N.register(
     "The file seems to be damaged or is not a valid book." : "Le fichier semble endommagé ou n’est pas un livre valide.",
     "The file was changed in the meantime. Reload to get the latest version. Your unsaved changes will be lost." : "Le fichier a été modifié entre-temps. Rechargez pour obtenir la dernière version. Vos modifications non enregistrées seront perdues.",
     "The files are moved to the Nextcloud trash bin and can be restored under Files → Deleted files. Reading progress, rating and app-only tags are removed." : "Les fichiers sont déplacés dans la corbeille de Nextcloud et peuvent être restaurés sous Fichiers → Fichiers supprimés. La progression de lecture, la note et les étiquettes propres à l’application sont supprimées.",
+    "The folder \"{path}\" does not exist. Remove it from the library folders or create it in Files, then save again." : "Le dossier « {path} » n’existe pas. Retirez-le des dossiers de la bibliothèque ou créez-le dans Fichiers, puis enregistrez à nouveau.",
     "The folder is shared read-only as one Nextcloud share, including its books and subfolders. Everybody keeps their own reading progress." : "Le dossier est partagé en lecture seule sous la forme d’un seul partage Nextcloud, avec ses livres et ses sous-dossiers. Chacun conserve sa propre progression de lecture.",
     "The folders stay tidy: all companion files of a directory go into its hidden \".meta\" folder." : "Les dossiers restent bien rangés : tous les fichiers annexes d’un répertoire vont dans son dossier caché « .meta ».",
     "The images are already compressed, so the file is barely smaller than the other formats" : "Les images sont déjà compressées, le fichier est donc à peine plus petit que dans les autres formats",
@@ -634,6 +636,7 @@ OC.L10N.register(
     "This deletes the Nextcloud share of the folder \"{path}\". The share ends for all files in the folder." : "Le partage Nextcloud du dossier « {path} » sera supprimé. Le partage prend fin pour tous les fichiers du dossier.",
     "This file format can not be opened in the reader." : "Ce format de fichier ne peut pas être ouvert dans le lecteur.",
     "This file is a read-only share. Only \"Save as copy\" is possible." : "Ce fichier est un partage en lecture seule. Seule l’option « Enregistrer une copie » est possible.",
+    "This folder does not exist. Remove it or create it in Files." : "Ce dossier n’existe pas. Retirez-le ou créez-le dans Fichiers.",
     "This is the current format" : "C’est le format actuel",
     "This stops sharing the folder \"{path}\" with {name}. {name} loses all files in the folder." : "Le dossier « {path} » ne sera plus partagé avec {name}. {name} perd tous les fichiers du dossier.",
     "This stops sharing the whole series \"{series}\" with {name}. {name} loses all books of the series." : "La série entière « {series} » ne sera plus partagée avec {name}. {name} perd tous les livres de la série.",

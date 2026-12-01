@@ -18,7 +18,12 @@
 				</p>
 				<ul class="library-settings__folders">
 					<li v-for="folder in folders" :key="folder">
-						<span class="library-settings__path">{{ folder }}</span>
+						<span class="library-settings__path">
+							{{ folder }}
+							<span v-if="missing.has(folder)" class="library-settings__missing">
+								{{ t('ebookreader', 'This folder does not exist. Remove it or create it in Files.') }}
+							</span>
+						</span>
 						<NcButton
 							variant="tertiary"
 							:aria-label="t('ebookreader', 'Remove folder {folder}', { folder })"
@@ -177,10 +182,12 @@ import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import NcTextArea from '@nextcloud/vue/components/NcTextArea'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
+import { getSettings } from '../../services/api.ts'
 import { hasFeature } from '../../services/features.ts'
 import { getOpds, putOpds } from '../../services/opdsApi.ts'
 import { useSettingsStore } from '../../stores/settings.ts'
 import { resolveTarget, resolveWriteMode, writesBookFile } from './metadataStorage.ts'
+import { folderProblem } from './settingsError.ts'
 
 const emit = defineEmits<{ close: [], saved: [] }>()
 
@@ -188,6 +195,8 @@ const settingsStore = useSettingsStore()
 const initial = settingsStore.settings
 
 const folders = ref<string[]>([...initial.libraryFolders])
+/** Library folders that do not exist (deleted or renamed in Files): the server rejects them on save */
+const missing = ref(new Set<string>(initial.missingFolders ?? []))
 const pattern = ref(initial.filenamePattern)
 const target = ref<MetadataTarget>(resolveTarget(initial.metadataTarget, initial.metadataWriteMode))
 const writeMode = ref<MetadataWriteMode>(resolveWriteMode(initial.metadataWriteMode))
@@ -214,6 +223,12 @@ const genreText = ref((initial.genreList ?? []).join('\n'))
 const opds = ref<OpdsState | null>(null)
 const opdsBusy = ref(false)
 onMounted(async () => {
+	try {
+		// fresh from the server: a folder can have been deleted in Files since the page was loaded
+		missing.value = new Set((await getSettings()).missingFolders ?? [])
+	} catch {
+		// no marks; the server still names a missing folder when the settings are saved
+	}
 	try {
 		opds.value = await getOpds()
 	} catch {
@@ -326,9 +341,13 @@ function removeFolder(folder: string): void {
  */
 async function save(): Promise<void> {
 	const genres = [...new Set(genreText.value.split('\n').map((g) => g.trim()).filter(Boolean))]
+	// An unchanged list is not sent. An account that never chose its folders then keeps the default, which counts as
+	// soon as "/Books" exists. And a folder that went missing does not block the other settings.
+	const foldersChanged = folders.value.length !== initial.libraryFolders.length
+		|| folders.value.some((f, i) => f !== initial.libraryFolders[i])
 	try {
 		await settingsStore.save({
-			libraryFolders: folders.value,
+			...(foldersChanged ? { libraryFolders: folders.value } : {}),
 			filenamePattern: pattern.value.trim() || '{author} - {title}',
 			genreList: genres.length ? genres : null,
 			metadataTarget: target.value,
@@ -338,8 +357,19 @@ async function save(): Promise<void> {
 		showSuccess(t('ebookreader', 'Settings saved'))
 		emit('saved')
 		emit('close')
-	} catch {
-		showError(t('ebookreader', 'Could not save the settings'))
+	} catch (e) {
+		// the server names the library folder it rejected, e.g. the default "/Books" on an account without it
+		const problem = folderProblem(e instanceof Error ? e.message : '')
+		if (problem) {
+			missing.value = new Set([...missing.value, problem.path])
+		}
+		if (problem?.kind === 'missing') {
+			showError(t('ebookreader', 'The folder "{path}" does not exist. Remove it from the library folders or create it in Files, then save again.', { path: problem.path }))
+		} else if (problem?.kind === 'notFolder') {
+			showError(t('ebookreader', '"{path}" is not a folder. Remove it from the library folders, then save again.', { path: problem.path }))
+		} else {
+			showError(t('ebookreader', 'Could not save the settings'))
+		}
 	}
 }
 </script>
@@ -356,6 +386,12 @@ async function save(): Promise<void> {
 
 	.hint {
 		color: var(--color-text-maxcontrast);
+	}
+
+	&__missing {
+		display: block;
+		color: var(--color-element-error, var(--color-error));
+		font-size: var(--font-size-small, 13px);
 	}
 
 	&__folders {
