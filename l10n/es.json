@@ -1,6 +1,7 @@
 {
 	"translations": {
 		"\"{path}\" already exists. Overwrite it?": "«{path}» ya existe. ¿Quieres sobrescribirlo?",
+		"\"{path}\" is not a folder. Remove it from the library folders, then save again.": "«{path}» no es una carpeta. Quítala de las carpetas de la biblioteca y vuelve a guardar.",
 		"+ sub": "+ subentradas",
 		"1920 px – phone and e-ink": "1920 px – móvil y tinta electrónica",
 		"2560 px – tablet and monitor": "2560 px – tableta y monitor",
@@ -604,6 +605,7 @@
 		"The file seems to be damaged or is not a valid book.": "El archivo parece estar dañado o no es un libro válido.",
 		"The file was changed in the meantime. Reload to get the latest version. Your unsaved changes will be lost.": "El archivo se modificó mientras tanto. Recarga para obtener la última versión. Se perderán los cambios que no hayas guardado.",
 		"The files are moved to the Nextcloud trash bin and can be restored under Files → Deleted files. Reading progress, rating and app-only tags are removed.": "Los archivos se mueven a la papelera de Nextcloud y se pueden restaurar en Archivos → Archivos eliminados. Se eliminan el progreso de lectura, la valoración y las etiquetas que solo existen en la app.",
+		"The folder \"{path}\" does not exist. Remove it from the library folders or create it in Files, then save again.": "La carpeta «{path}» no existe. Quítala de las carpetas de la biblioteca o créala en Archivos y vuelve a guardar.",
 		"The folder is shared read-only as one Nextcloud share, including its books and subfolders. Everybody keeps their own reading progress.": "La carpeta se comparte en solo lectura como un único recurso compartido de Nextcloud, con sus libros y subcarpetas. Cada persona conserva su propio progreso de lectura.",
 		"The folders stay tidy: all companion files of a directory go into its hidden \".meta\" folder.": "Las carpetas se mantienen ordenadas: todos los archivos acompañantes de un directorio van a su carpeta oculta «.meta».",
 		"The images are already compressed, so the file is barely smaller than the other formats": "Las imágenes ya están comprimidas, así que el archivo apenas es más pequeño que con los otros formatos",
@@ -633,6 +635,7 @@
 		"This deletes the Nextcloud share of the folder \"{path}\". The share ends for all files in the folder.": "Se eliminará el recurso compartido de Nextcloud de la carpeta «{path}». El acceso termina para todos los archivos de la carpeta.",
 		"This file format can not be opened in the reader.": "Este formato de archivo no se puede abrir en el lector.",
 		"This file is a read-only share. Only \"Save as copy\" is possible.": "Este archivo es un recurso compartido de solo lectura. Solo es posible «Guardar como copia».",
+		"This folder does not exist. Remove it or create it in Files.": "Esta carpeta no existe. Quítala o créala en Archivos.",
 		"This is the current format": "Este es el formato actual",
 		"This stops sharing the folder \"{path}\" with {name}. {name} loses all files in the folder.": "La carpeta «{path}» dejará de compartirse con {name}. {name} pierde todos los archivos de la carpeta.",
 		"This stops sharing the whole series \"{series}\" with {name}. {name} loses all books of the series.": "La serie completa «{series}» dejará de compartirse con {name}. {name} pierde todos los libros de la serie.",

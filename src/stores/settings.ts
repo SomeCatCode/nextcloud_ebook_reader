@@ -14,7 +14,7 @@ import * as api from '../services/api.ts'
  */
 function fallback(): Settings {
 	return {
-		libraryFolders: ['/Books'],
+		libraryFolders: [],
 		reader: {
 			theme: 'auto',
 			fontSize: 100,

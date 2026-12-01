@@ -6,6 +6,13 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 ## [Unreleased]
 
 ### Behoben
+- **Einstellungen: fehlender Bibliotheksordner blockiert das Speichern nicht mehr ohne Erklärung** ([#73](https://github.com/SomeCatCode/nextcloud_ebook_reader/issues/73)). Der Standardordner ist `/Books`. Ein Konto ohne diesen Ordner (zum Beispiel eine Nextcloud in einer anderen Sprache) konnte die Einstellungen nicht speichern. Die Oberfläche zeigte nur „Die Einstellungen konnten nicht gespeichert werden“. Derselbe Fehler trat auf, wenn ein Bibliotheksordner in „Dateien“ gelöscht oder umbenannt wurde.
+  - **Standardordner nur, wenn er existiert.** Ein Konto ohne `/Books` beginnt mit einer leeren Liste der Bibliotheksordner. Solange ein Konto keine eigenen Ordner gewählt hat, zählt `/Books` automatisch, sobald der Ordner existiert, zum Beispiel nach dem ersten Upload.
+  - **Fehlende Ordner sind markiert.** Der Einstellungsdialog zeigt bei einem Ordner, der nicht mehr existiert: „Dieser Ordner existiert nicht. Entferne ihn oder lege ihn in Dateien an.“
+  - **Klare Fehlermeldung.** Wenn der Server einen Ordner beim Speichern ablehnt, nennt die Meldung den Ordner und die Lösung.
+  - **Andere Einstellungen bleiben speicherbar.** Die Oberfläche sendet die Ordnerliste nur noch, wenn sie geändert wurde.
+  - API: `GET` und `PUT /api/v1/settings` liefern das neue Feld `missingFolders` (Liste der Bibliotheksordner, die nicht existieren).
+  - Die neuen Texte sind in alle 12 Sprachen übersetzt.
 - **Reader: Meldung statt endlosem Ladesymbol bei eigener Content Security Policy.** Wenn der Webserver oder ein Reverse Proxy einen eigenen Header `Content-Security-Policy` sendet, der `blob:` in `frame-src` oder `worker-src` nicht erlaubt, blockiert der Browser den Reader. Bisher drehte sich das Ladesymbol ohne Ende. Jetzt zeigt der Reader die Meldung „Eine Sicherheitsregel des Webservers blockiert den Reader“ und nennt die Direktive, die `blob:` erlauben muss. Die Meldung ist in alle 12 Sprachen übersetzt. Die README beschreibt den Fall unter „Bekannte Einschränkungen“ ([#58](https://github.com/SomeCatCode/nextcloud_ebook_reader/issues/58)).
 
 ## 1.0.2 – 2026-11-25

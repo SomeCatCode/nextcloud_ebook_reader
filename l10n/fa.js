@@ -2,6 +2,7 @@ OC.L10N.register(
     "ebookreader",
     {
     "\"{path}\" already exists. Overwrite it?" : "«{path}» از قبل وجود دارد. بازنویسی شود؟",
+    "\"{path}\" is not a folder. Remove it from the library folders, then save again." : "«{path}» پوشه نیست. آن را از پوشه‌های کتابخانه حذف کنید، سپس دوباره ذخیره کنید.",
     "+ sub" : "+ زیرمورد",
     "1920 px – phone and e-ink" : "1920 پیکسل – تلفن همراه و کاغذ الکترونیکی",
     "2560 px – tablet and monitor" : "2560 پیکسل – تبلت و مانیتور",
@@ -605,6 +606,7 @@ OC.L10N.register(
     "The file seems to be damaged or is not a valid book." : "به‌نظر می‌رسد فایل خراب باشد یا کتاب معتبر نیست.",
     "The file was changed in the meantime. Reload to get the latest version. Your unsaved changes will be lost." : "فایل در این فاصله تغییر کرده است. برای گرفتن آخرین نسخه بارگذاری مجدد کنید. تغییرات ذخیره‌نشدهٔ شما از بین می‌رود.",
     "The files are moved to the Nextcloud trash bin and can be restored under Files → Deleted files. Reading progress, rating and app-only tags are removed." : "فایل‌ها به سطل زباله Nextcloud انتقال داده می‌شوند و از فایل‌ها ← فایل‌های حذف‌شده قابل بازیابی هستند. پیشرفت مطالعه، امتیاز و برچسب‌هایی که فقط در برنامه هستند حذف می‌شوند.",
+    "The folder \"{path}\" does not exist. Remove it from the library folders or create it in Files, then save again." : "پوشهٔ «{path}» وجود ندارد. آن را از پوشه‌های کتابخانه حذف کنید یا در پرونده‌ها بسازید، سپس دوباره ذخیره کنید.",
     "The folder is shared read-only as one Nextcloud share, including its books and subfolders. Everybody keeps their own reading progress." : "پوشه به‌صورت فقط‌خواندنی و به‌شکل یک اشتراک‌گذاری Nextcloud، همراه با کتاب‌ها و زیرپوشه‌هایش به اشتراک گذاشته می‌شود. هر کس پیشرفت مطالعهٔ خودش را نگه می‌دارد.",
     "The folders stay tidy: all companion files of a directory go into its hidden \".meta\" folder." : "پوشه‌ها مرتب می‌مانند: همهٔ فایل‌های همراه یک دایرکتوری در پوشهٔ پنهان «.meta» آن قرار می‌گیرند.",
     "The images are already compressed, so the file is barely smaller than the other formats" : "تصویرها از قبل فشرده هستند، بنابراین فایل به‌سختی از قالب‌های دیگر کوچک‌تر است",
@@ -634,6 +636,7 @@ OC.L10N.register(
     "This deletes the Nextcloud share of the folder \"{path}\". The share ends for all files in the folder." : "اشتراک Nextcloud پوشه «{path}» حذف می‌شود. اشتراک برای همه فایل‌های پوشه پایان می‌یابد.",
     "This file format can not be opened in the reader." : "این قالب فایل در خواننده باز شده نمی‌تواند.",
     "This file is a read-only share. Only \"Save as copy\" is possible." : "این فایل یک اشتراک‌گذاری فقط‌خواندنی است. فقط «ذخیره به‌شکل کپی» ممکن است.",
+    "This folder does not exist. Remove it or create it in Files." : "این پوشه وجود ندارد. آن را حذف کنید یا در پرونده‌ها بسازید.",
     "This is the current format" : "این قالب فعلی است",
     "This stops sharing the folder \"{path}\" with {name}. {name} loses all files in the folder." : "پوشه «{path}» دیگر با {name} به اشتراک گذاشته نمی‌شود. {name} همه فایل‌های پوشه را از دست می‌دهد.",
     "This stops sharing the whole series \"{series}\" with {name}. {name} loses all books of the series." : "کل مجموعه «{series}» دیگر با {name} به اشتراک گذاشته نمی‌شود. {name} همه کتاب‌های مجموعه را از دست می‌دهد.",

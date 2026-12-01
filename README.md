@@ -133,7 +133,7 @@ sudo -u www-data php occ ebookreader:scan --all
 
 ### Getting started
 
-1. **Add books:** Put your books into **`/Books`** (default). Other or multiple folders can be chosen in the app settings (bottom left).
+1. **Add books:** Put your books into **`/Books`** (default). If this folder does not exist in your account, create it or choose your own folder: open the app settings (bottom left) and add one or more library folders.
 2. **Scan the library:** Click **Scan library** once. Afterwards new, changed and deleted books are picked up automatically.
 3. **Read:** Click a book and choose **Read**, or open it directly from the Files app.
 4. **Complete the metadata:** The navigation entry "Needs attention" lists books without genre, tags and similar fields. Use multi-selection to complete many books at once.

@@ -133,7 +133,7 @@ sudo -u www-data php occ ebookreader:scan --all
 
 ### Erste Schritte
 
-1. **Bücher ablegen:** Lege deine Bücher in den Ordner **`/Books`** (Standard). In den Einstellungen der App (unten links) kannst du andere oder mehrere Ordner wählen.
+1. **Bücher ablegen:** Lege deine Bücher in den Ordner **`/Books`** (Standard). Wenn dein Konto diesen Ordner nicht hat, dann lege ihn an oder wähle einen eigenen Ordner: Öffne die Einstellungen der App (unten links) und füge einen oder mehrere Bibliotheksordner hinzu.
 2. **Bibliothek scannen:** Klicke einmal auf **Bibliothek scannen**. Danach erkennt die App neue, geänderte und gelöschte Bücher automatisch.
 3. **Lesen:** Klicke ein Buch an und wähle **Lesen**, oder öffne das Buch direkt in der Dateien-App.
 4. **Metadaten ergänzen:** Der Eintrag „Benötigt Aufmerksamkeit“ in der Navigation zeigt Bücher ohne Genre, Tags und ähnliche Felder. Mit der Mehrfachauswahl ergänzt du viele Bücher auf einmal.

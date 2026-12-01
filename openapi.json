@@ -965,7 +965,8 @@
                     "genreList",
                     "metadataWriteMode",
                     "metadataTarget",
-                    "sidecarLocation"
+                    "sidecarLocation",
+                    "missingFolders"
                 ],
                 "properties": {
                     "libraryFolders": {
@@ -998,6 +999,12 @@
                     },
                     "sidecarLocation": {
                         "type": "string"
+                    },
+                    "missingFolders": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
                     }
                 }
             },

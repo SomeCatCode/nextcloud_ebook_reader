@@ -2,6 +2,7 @@ OC.L10N.register(
     "ebookreader",
     {
     "\"{path}\" already exists. Overwrite it?" : "„{path}“ existiert bereits. Überschreiben?",
+    "\"{path}\" is not a folder. Remove it from the library folders, then save again." : "„{path}“ ist kein Ordner. Entferne den Eintrag aus den Bibliotheksordnern und speichere dann erneut.",
     "+ sub" : "+ Untereinträge",
     "1920 px – phone and e-ink" : "1920 px – Handy und E-Ink",
     "2560 px – tablet and monitor" : "2560 px – Tablet und Monitor",
@@ -605,6 +606,7 @@ OC.L10N.register(
     "The file seems to be damaged or is not a valid book." : "Die Datei scheint beschädigt zu sein oder ist kein gültiges Buch.",
     "The file was changed in the meantime. Reload to get the latest version. Your unsaved changes will be lost." : "Die Datei wurde zwischenzeitlich geändert. Lade neu, um die neueste Version zu erhalten. Deine ungespeicherten Änderungen gehen verloren.",
     "The files are moved to the Nextcloud trash bin and can be restored under Files → Deleted files. Reading progress, rating and app-only tags are removed." : "Die Dateien werden in den Nextcloud-Papierkorb verschoben und können unter Dateien → Gelöschte Dateien wiederhergestellt werden. Lesefortschritt, Bewertung und reine App-Tags werden entfernt.",
+    "The folder \"{path}\" does not exist. Remove it from the library folders or create it in Files, then save again." : "Der Ordner „{path}“ existiert nicht. Entferne ihn aus den Bibliotheksordnern oder lege ihn in Dateien an und speichere dann erneut.",
     "The folder is shared read-only as one Nextcloud share, including its books and subfolders. Everybody keeps their own reading progress." : "Der Ordner wird schreibgeschützt als eine Nextcloud-Freigabe geteilt, einschließlich seiner Bücher und Unterordner. Jeder behält seinen eigenen Lesefortschritt.",
     "The folders stay tidy: all companion files of a directory go into its hidden \".meta\" folder." : "Die Ordner bleiben aufgeräumt: Alle Begleitdateien eines Verzeichnisses liegen in dessen versteckten Ordner „.meta“.",
     "The images are already compressed, so the file is barely smaller than the other formats" : "Die Bilder sind bereits komprimiert, daher ist die Datei kaum kleiner als bei den anderen Formaten",
@@ -634,6 +636,7 @@ OC.L10N.register(
     "This deletes the Nextcloud share of the folder \"{path}\". The share ends for all files in the folder." : "Die Nextcloud-Freigabe des Ordners „{path}“ wird gelöscht. Die Freigabe endet für alle Dateien im Ordner.",
     "This file format can not be opened in the reader." : "Dieses Dateiformat kann im Reader nicht geöffnet werden.",
     "This file is a read-only share. Only \"Save as copy\" is possible." : "Diese Datei ist eine schreibgeschützte Freigabe. Nur „Als Kopie speichern“ ist möglich.",
+    "This folder does not exist. Remove it or create it in Files." : "Dieser Ordner existiert nicht. Entferne ihn oder lege ihn in Dateien an.",
     "This is the current format" : "Das ist das aktuelle Format",
     "This stops sharing the folder \"{path}\" with {name}. {name} loses all files in the folder." : "Der Ordner „{path}“ wird nicht mehr mit {name} geteilt. {name} verliert alle Dateien im Ordner.",
     "This stops sharing the whole series \"{series}\" with {name}. {name} loses all books of the series." : "Die ganze Serie „{series}“ wird nicht mehr mit {name} geteilt. {name} verliert alle Bücher der Serie.",

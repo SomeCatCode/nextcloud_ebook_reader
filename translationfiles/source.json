@@ -8,6 +8,12 @@
 			]
 		},
 		{
+			"id": "\"{path}\" is not a folder. Remove it from the library folders, then save again.",
+			"files": [
+				"src/components/library/SettingsDialog.vue"
+			]
+		},
+		{
 			"id": "+ sub",
 			"files": [
 				"src/components/library/FilterBar.vue"
@@ -3753,6 +3759,12 @@
 			]
 		},
 		{
+			"id": "The folder \"{path}\" does not exist. Remove it from the library folders or create it in Files, then save again.",
+			"files": [
+				"src/components/library/SettingsDialog.vue"
+			]
+		},
+		{
 			"id": "The folder is shared read-only as one Nextcloud share, including its books and subfolders. Everybody keeps their own reading progress.",
 			"files": [
 				"src/components/library/ShareDialog.vue"
@@ -3925,6 +3937,12 @@
 			"id": "This file is a read-only share. Only \"Save as copy\" is possible.",
 			"files": [
 				"src/views/EditorView.vue"
+			]
+		},
+		{
+			"id": "This folder does not exist. Remove it or create it in Files.",
+			"files": [
+				"src/components/library/SettingsDialog.vue"
 			]
 		},
 		{
