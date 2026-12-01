@@ -5,6 +5,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unreleased]
 
+## 1.0.3 – 2026-12-01
+
 ### Behoben
 - **Einstellungen: fehlender Bibliotheksordner blockiert das Speichern nicht mehr ohne Erklärung** ([#73](https://github.com/SomeCatCode/nextcloud_ebook_reader/issues/73)). Der Standardordner ist `/Books`. Ein Konto ohne diesen Ordner (zum Beispiel eine Nextcloud in einer anderen Sprache) konnte die Einstellungen nicht speichern. Die Oberfläche zeigte nur „Die Einstellungen konnten nicht gespeichert werden“. Derselbe Fehler trat auf, wenn ein Bibliotheksordner in „Dateien“ gelöscht oder umbenannt wurde.
   - **Standardordner nur, wenn er existiert.** Ein Konto ohne `/Books` beginnt mit einer leeren Liste der Bibliotheksordner. Solange ein Konto keine eigenen Ordner gewählt hat, zählt `/Books` automatisch, sobald der Ordner existiert, zum Beispiel nach dem ersten Upload.
