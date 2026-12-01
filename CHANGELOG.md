@@ -5,6 +5,14 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unreleased]
 
+### Sicherheit
+- **`cross-spawn` 7.1.2.** Die Version behebt eine Lücke beim Starten von Batch-Dateien unter Windows. Das Paket läuft nur beim Linten (`eslint`) und ist nicht im ausgelieferten Paket.
+
+### Geändert
+- **Dependabot nur noch für Sicherheits-Updates.** `.github/dependabot.yml` setzt `open-pull-requests-limit: 0`. Dependabot öffnet keine wöchentlichen Versions-PRs mehr. Sicherheits-PRs kommen weiterhin nach `dev`.
+- Abhängigkeiten aktualisiert: `dompurify` 3.5.0, `vue` 3.5.46, `@vue/test-utils` 2.6.0, `sass` 1.108.2, `vitest` 5.1.2, `vue-tsc` 3.3.14.
+- GitHub Actions aktualisiert: `actions/checkout` 7.0.1, `actions/setup-node` 7.1.0, `shivammathur/setup-php` 2.40.0, `actions/upload-artifact` 7.0.2, `actions/download-artifact` 8.0.2, `softprops/action-gh-release` 3.0.4.
+
 ## 1.0.3 – 2026-12-01
 
 ### Behoben
