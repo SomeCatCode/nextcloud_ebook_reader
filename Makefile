@@ -55,6 +55,6 @@ appstore: build
 	rm -rf build/artifacts/$(APP_ID)
 	mkdir -p build/artifacts/$(APP_ID)
 	# Allowlist: only these paths go into the package (l10n is optional).
-	tar -c --exclude-vcs --exclude='*.map' 		$$(for p in appinfo css dist img js l10n lib resources templates LICENSE README.md CHANGELOG.md openapi.json; do [ -e "$$p" ] && echo "./$$p"; done) 		| tar -x -C build/artifacts/$(APP_ID)
+	tar -c --exclude-vcs --exclude='*.map' 		$$(for p in appinfo css dist img js l10n lib resources templates LICENSE README.md CHANGELOG.md CHANGELOG.de.md openapi.json; do [ -e "$$p" ] && echo "./$$p"; done) 		| tar -x -C build/artifacts/$(APP_ID)
 	tar -czf build/artifacts/$(APP_ID).tar.gz -C build/artifacts $(APP_ID)
 	@echo "Created build/artifacts/$(APP_ID).tar.gz"
