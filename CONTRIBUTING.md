@@ -38,7 +38,7 @@ docs/                  security notes, release process, API contracts
 
 ## Conventions
 
-- Keep every change listed in `CHANGELOG.md` under `## [Unreleased]`.
+- Keep every change listed under `## [Unreleased]` in both changelog files: `CHANGELOG.md` (English) and `CHANGELOG.de.md` (German). Both files have the same version headings. Versions before 1.0.0 are in the German file only.
 - Files use LF line endings.
 - New entities must mark all fields on creation (see `lib/Db/MarksFieldsOnCreate.php`); MariaDB in strict mode rejects inserts that skip NOT NULL columns.
 - Book content is untrusted: never render book HTML outside the sandboxed reader, and follow [docs/SECURITY-READER.md](docs/SECURITY-READER.md).

@@ -11,7 +11,7 @@ Releases baut GitHub Actions automatisch ([release.yml](../.github/workflows/rel
 
 ## Release
 
-1. **Changelog:** In `CHANGELOG.md` den Abschnitt `## [Unreleased]` in `## X.Y.Z – JJJJ-MM-TT` umbenennen und darüber einen leeren `## [Unreleased]` stehen lassen. Die Überschrift muss **ohne** eckige Klammern sein, weil der Nextcloud App Store nach `^## X.Y.Z` sucht.
+1. **Changelog:** In `CHANGELOG.md` (Englisch) **und** in `CHANGELOG.de.md` (Deutsch) den Abschnitt `## [Unreleased]` in `## X.Y.Z – JJJJ-MM-TT` umbenennen und darüber einen leeren `## [Unreleased]` stehen lassen. Die Überschriften müssen in beiden Dateien gleich sein. Der Nextcloud App Store liest `CHANGELOG.md` als Standard und `CHANGELOG.de.md` als deutsche Übersetzung. Die Überschrift muss **ohne** eckige Klammern sein, weil der Nextcloud App Store nach `^## X.Y.Z` sucht.
 2. **Version:** in `appinfo/info.xml` und `package.json` setzen, z. B.:
    ```bash
    make bump VERSION=1.1.0
@@ -21,7 +21,7 @@ Releases baut GitHub Actions automatisch ([release.yml](../.github/workflows/rel
    git tag v1.1.0 && git push origin v1.1.0
    ```
 
-Die Pipeline führt alle Tests aus, übernimmt die Version aus dem Tag, baut das Paket und veröffentlicht ein GitHub-Release mit `ebookreader.tar.gz`, `.sha256` und `.sig`. Der Release-Text kommt aus dem passenden Changelog-Abschnitt. Tags mit Suffix (z. B. `v1.1.0-beta.1`) werden zum Pre-Release und nutzen den Abschnitt `[Unreleased]`.
+Die Pipeline führt alle Tests aus, übernimmt die Version aus dem Tag, baut das Paket und veröffentlicht ein GitHub-Release mit `ebookreader.tar.gz`, `.sha256` und `.sig`. Der Release-Text kommt aus dem passenden Abschnitt von `CHANGELOG.md` (Englisch). Tags mit Suffix (z. B. `v1.1.0-beta.1`) werden zum Pre-Release und nutzen den Abschnitt `[Unreleased]`.
 
 Nach einem Release ohne Suffix aktualisiert der Job `playground` das App-Paket auf dem Branch `playground` (siehe [playground/README.md](../playground/README.md)).
 
