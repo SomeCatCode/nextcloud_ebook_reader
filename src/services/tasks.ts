@@ -4,15 +4,20 @@
  */
 import type { Task } from '../types.ts'
 
+import { translate as t } from '@nextcloud/l10n'
 import { ApiError, ConflictError, getTask } from './api.ts'
 
 /** A task ended with status `failed` (other than a conflict). `code` = 403/413/422 if the server sent one. */
 export class TaskFailedError extends Error {
 	public readonly code: number | undefined
 	public readonly task: Task
+	/** the user cancelled the task while it waited for its start */
+	public readonly cancelled: boolean
 
 	constructor(task: Task) {
-		super(task.error || 'The task failed')
+		// the server stores the error as English text; the cancel message is shown to the user as it is
+		super(task.result?.cancelled ? t('ebookreader', 'The task was cancelled.') : (task.error || 'The task failed'))
+		this.cancelled = task.result?.cancelled === true
 		this.name = 'TaskFailedError'
 		this.code = task.result?.code
 		this.task = task

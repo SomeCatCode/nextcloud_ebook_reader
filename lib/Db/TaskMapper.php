@@ -86,6 +86,22 @@ class TaskMapper extends QBMapper {
 			->executeStatement();
 	}
 
+	/**
+	 * Atomic queued -> failed ("cancelled by the user"). False when the task runs already or has ended.
+	 */
+	public function cancelQueued(int $id, int $nowMs): bool {
+		$qb = $this->db->getQueryBuilder();
+		$qb->update($this->getTableName())
+			->set('status', $qb->createNamedParameter(Task::STATUS_FAILED))
+			->set('error', $qb->createNamedParameter(Task::ERROR_CANCELLED))
+			->set('result', $qb->createNamedParameter('{"code":499,"cancelled":true}'))
+			->set('request', $qb->createNamedParameter('{}'))
+			->set('updated_at', $qb->createNamedParameter($nowMs, IQueryBuilder::PARAM_INT))
+			->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->eq('status', $qb->createNamedParameter(Task::STATUS_QUEUED)));
+		return $qb->executeStatement() === 1;
+	}
+
 	/** Final state; the (possibly large) request is dropped. */
 	public function finish(int $id, string $status, ?string $resultJson, ?string $error, int $nowMs): void {
 		$qb = $this->db->getQueryBuilder();

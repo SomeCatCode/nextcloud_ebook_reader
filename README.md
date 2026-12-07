@@ -320,6 +320,7 @@ Note: these apps do not sync reading progress over OPDS. The reading progress in
 | `comic_cache_mb` | `2048` | cache of scaled comic pages in app data; the oldest pages are removed above this size |
 | `opds_enabled` | `true` | OPDS catalog allowed on this server (each user still enables it) |
 | `async_inline` | `true` | run saves and conversions right after the response in the same PHP process (PHP-FPM); `false` leaves them to the background job |
+| `sync_task_max_mb` | `20` | only for servers without PHP-FPM (for example Apache with `mod_php`): saves and conversions of files up to this size run inside the request; larger files wait for the background job; `0` leaves all of them to the background job |
 
 ```sh
 sudo -u www-data php occ config:app:set ebookreader archive_cache_mb --value=4096 --type=integer
@@ -328,11 +329,12 @@ sudo -u www-data php occ config:app:set ebookreader archive_cache_mb --value=409
 ### Large libraries and large files
 
 - **Cron:** Use system cron every 5 minutes (`*/5 * * * * php -f /var/www/nextcloud/cron.php`). Files over 20 MB are indexed in the background.
-- **Background tasks:** Editor saves, conversions and image optimization run as background tasks with progress. Under PHP-FPM a task starts right after the response. Under `mod_php` the next cron run starts the task, or a dedicated worker:
+- **Background tasks:** Editor saves, conversions and image optimization run as background tasks with progress. Under PHP-FPM a task starts right after the response. Under `mod_php` (for example the Docker image `nextcloud:apache`) a task for a file up to 20 MB runs inside the request (`sync_task_max_mb`). The next cron run starts a task for a larger file, or a dedicated worker:
   ```sh
   sudo -u www-data php occ background-job:worker -t 3600 'OCA\EbookReader\BackgroundJob\RunTaskJob'
   ```
   Set up the worker as a systemd service that restarts automatically. Make sure PHP-FPM's `request_terminate_timeout` does not cut long tasks short.
+  A task that waits for its start can be cancelled in the library. After 2 minutes the library shows a hint about the background jobs.
 - **External storage:** If books are on local, unencrypted storage, the app reads them directly. Otherwise the app copies each file version at most once into the archive cache (`archive_cache_mb`, in the temporary directory).
 
 ## Data layout

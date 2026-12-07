@@ -75,6 +75,36 @@ class TaskControllerTest extends TestCase {
 		$this->assertSame(11, $res->getData()['tasks'][0]['id']);
 	}
 
+	public function testActiveListCarriesTheServerTime(): void {
+		$this->tasks->method('active')->willReturn([]);
+		$this->tasks->method('now')->willReturn(123456);
+		$res = (new TaskController($this->createMock(IRequest::class), 'u', $this->tasks))->index(true);
+		$this->assertSame(['tasks' => [], 'now' => 123456], $res->getData());
+	}
+
+	public function testCancelReturnsTheCancelledTask(): void {
+		$task = $this->task();
+		$task->setStatus(Task::STATUS_FAILED);
+		$task->setError(Task::ERROR_CANCELLED);
+		$this->tasks->expects($this->once())->method('cancel')->with('u', 11)->willReturn($task);
+		$res = (new TaskController($this->createMock(IRequest::class), 'u', $this->tasks))->cancel(11);
+		$this->assertSame(Http::STATUS_OK, $res->getStatus());
+		$this->assertSame('failed', $res->getData()['status']);
+		$this->assertSame(Task::ERROR_CANCELLED, $res->getData()['error']);
+	}
+
+	public function testCancelOfARunningTaskIs409(): void {
+		$this->tasks->method('cancel')->willReturn(null);
+		$res = (new TaskController($this->createMock(IRequest::class), 'u', $this->tasks))->cancel(11);
+		$this->assertSame(Http::STATUS_CONFLICT, $res->getStatus());
+	}
+
+	public function testCancelOfAForeignTaskIs404(): void {
+		$this->tasks->method('cancel')->willThrowException(new DoesNotExistException('x'));
+		$res = (new TaskController($this->createMock(IRequest::class), 'mallory', $this->tasks))->cancel(11);
+		$this->assertSame(Http::STATUS_NOT_FOUND, $res->getStatus());
+	}
+
 	public function testAsyncSaveReturns202WithTaskIdAfterValidation(): void {
 		$library = $this->createMock(LibraryService::class);
 		$library->method('getFileForUser')->willReturn($this->createMock(File::class));

@@ -7,6 +7,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ## [Unreleased]
 
+### Fixed
+- **Tasks no longer wait without end on servers without PHP-FPM** ([#85](https://github.com/SomeCatCode/nextcloud_ebook_reader/issues/85)). A save in the editor, a conversion and "write metadata into the file" run as a task. On a server without PHP-FPM (for example Apache with `mod_php`, the Docker image `nextcloud:apache`) each task waited for a background job of Nextcloud. If the background jobs did not run, the task never started. The banner "1 task running on the server…" stayed in the library.
+  - **Small tasks run at once.** On a server without PHP-FPM, a task for a file up to 20 MB now runs inside the request. A bulk edit with at most 50 books also runs inside the request. Only larger tasks wait for the background job. The new app config key `sync_task_max_mb` changes the limit (`0` = all tasks wait for the background job).
+  - **"Cancel" in the banner.** The banner in the library shows the button "Cancel" for tasks that have not started. A task that runs already is not cancelled.
+  - **Hint after 2 minutes.** If a task waits for more than 2 minutes, the banner explains that the background jobs of Nextcloud start the task, and that the administrator must check the background jobs (cron).
+  - **Step texts in all 12 languages.** The progress display showed the step of a task in English only (for example "Waiting for background job", "Writing page 3 of 40"). The interface now translates these texts.
+  - API: `DELETE /api/v1/tasks/{taskId}` cancels a waiting task. `GET /api/v1/tasks` returns the new field `now` (server time in milliseconds).
+
 ### Security
 - **`cross-spawn` 7.1.2.** The version fixes a vulnerability that occurs when batch files start on Windows. The package runs only during linting (`eslint`) and is not in the shipped package.
 
