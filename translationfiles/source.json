@@ -104,6 +104,12 @@
 			]
 		},
 		{
+			"id": "A “/” creates subfolders. Example: {author}/{series}/{series_index} - {title}. “Rename / organise” starts with this pattern and remembers the pattern you used last.",
+			"files": [
+				"src/components/library/SettingsDialog.vue"
+			]
+		},
+		{
 			"id": "A “/” creates subfolders. The file extension is added automatically.",
 			"files": [
 				"src/components/organize/OrganizeDialog.vue"
@@ -237,6 +243,12 @@
 			"id": "Adding it to the library",
 			"files": [
 				"src/components/convert/ConvertDialog.vue"
+			]
+		},
+		{
+			"id": "After an upload, “Rename / organise” can open for the new books. The dialog shows where each book goes before it moves the books.",
+			"files": [
+				"src/components/library/SettingsDialog.vue"
 			]
 		},
 		{
@@ -1079,7 +1091,8 @@
 		{
 			"id": "Could not save the settings",
 			"files": [
-				"src/components/library/SettingsDialog.vue"
+				"src/components/library/SettingsDialog.vue",
+				"src/components/library/UploadPanel.vue"
 			]
 		},
 		{
@@ -2701,6 +2714,12 @@
 			]
 		},
 		{
+			"id": "Pattern for folders and file names",
+			"files": [
+				"src/components/library/SettingsDialog.vue"
+			]
+		},
+		{
 			"id": "Pink",
 			"files": [
 				"src/components/reader/AnnotationPopup.vue"
@@ -3585,6 +3604,25 @@
 			"id": "Sort by",
 			"files": [
 				"src/views/LibraryView.vue"
+			]
+		},
+		{
+			"id": "Sort into folders…",
+			"files": [
+				"src/components/library/UploadPanel.vue"
+			]
+		},
+		{
+			"id": "Sort new books into folders after the upload",
+			"files": [
+				"src/components/library/SettingsDialog.vue",
+				"src/components/library/UploadPanel.vue"
+			]
+		},
+		{
+			"id": "Sorting uploads into folders",
+			"files": [
+				"src/components/library/SettingsDialog.vue"
 			]
 		},
 		{
@@ -4613,6 +4651,7 @@
 			"singular": "%n book uploaded",
 			"plural": "%n books uploaded",
 			"files": [
+				"src/components/organize/OrganizeDialog.vue",
 				"src/views/LibraryView.vue"
 			]
 		},

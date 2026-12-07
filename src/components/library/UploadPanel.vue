@@ -42,18 +42,66 @@
 				</NcButton>
 			</li>
 		</ul>
+		<footer class="upload-panel__organize">
+			<NcCheckboxRadioSwitch
+				type="switch"
+				:modelValue="settings.organize.afterUpload"
+				:disabled="savingSwitch"
+				data-test="upload-organize-switch"
+				@update:modelValue="setAfterUpload">
+				{{ t('ebookreader', 'Sort new books into folders after the upload') }}
+			</NcCheckboxRadioSwitch>
+			<span class="upload-panel__spacer" />
+			<NcButton
+				v-if="!upload.running && upload.uploadedIds.length"
+				variant="secondary"
+				data-test="upload-organize"
+				@click="$emit('organize', upload.uploadedIds)">
+				<template #icon>
+					<NcIconSvgWrapper :path="mdiFolderMoveOutline" :size="18" />
+				</template>
+				{{ t('ebookreader', 'Sort into folders…') }}
+			</NcButton>
+		</footer>
 	</section>
 </template>
 
 <script setup lang="ts">
-import { mdiClose } from '@mdi/js'
+import { mdiClose, mdiFolderMoveOutline } from '@mdi/js'
+import { showError } from '@nextcloud/dialogs'
 import { t } from '@nextcloud/l10n'
+import { ref } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
+import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import NcProgressBar from '@nextcloud/vue/components/NcProgressBar'
+import { useSettingsStore } from '../../stores/settings.ts'
 import { useUploadStore } from '../../stores/upload.ts'
 
+defineEmits<{
+	/** the user wants to rename / organise the uploaded books */
+	organize: [fileIds: number[]]
+}>()
+
 const upload = useUploadStore()
+const settings = useSettingsStore()
+const savingSwitch = ref(false)
+
+/**
+ * Remembers whether "Rename / organise" opens after each upload.
+ *
+ * @param on
+ */
+async function setAfterUpload(on: boolean): Promise<void> {
+	savingSwitch.value = true
+	try {
+		await settings.save({ organize: { afterUpload: on } })
+	} catch {
+		showError(t('ebookreader', 'Could not save the settings'))
+	} finally {
+		savingSwitch.value = false
+	}
+}
 </script>
 
 <style scoped lang="scss">
@@ -67,6 +115,13 @@ const upload = useUploadStore()
 
 	&__head {
 		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	&__organize {
+		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: 8px;
 	}

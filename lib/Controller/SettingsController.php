@@ -67,6 +67,7 @@ class SettingsController extends AbstractOCSController {
 	 * @param string|null $metadataWriteMode When metadata edits are written into the book file (targets "file" and "both"): "background" (default) or "immediate"; the legacy value "never" is stored as metadataTarget "library"
 	 * @param string|null $metadataTarget Where metadata changes are stored: "sidecar" (default, hidden .<book>.opf file), "file", "both" or "library"
 	 * @param string|null $sidecarLocation Where sidecar files are stored: "beside" (default, hidden .<book>.opf next to the book) or "meta" (hidden .meta folder per directory); changing it moves the existing sidecars in the background
+	 * @param array{pattern?: string, targetFolder?: string, afterUpload?: bool}|null $organize What "Rename / organise" remembers: the last pattern, the last target folder, and whether the dialog opens after an upload (partial update)
 	 * @return DataResponse<Http::STATUS_OK, EbookReaderSettings, array{}>
 	 * @throws OCSBadRequestException Invalid settings
 	 * @throws OCSForbiddenException Not logged in
@@ -76,7 +77,7 @@ class SettingsController extends AbstractOCSController {
 	#[NoAdminRequired]
 	#[UserRateLimit(limit: 30, period: 60)]
 	#[ApiRoute(verb: 'PUT', url: '/api/v1/settings')]
-	public function put(?array $libraryFolders = null, ?array $reader = null, ?string $filenamePattern = null, ?array $genreList = null, ?string $metadataWriteMode = null, ?string $metadataTarget = null, ?string $sidecarLocation = null): DataResponse {
+	public function put(?array $libraryFolders = null, ?array $reader = null, ?string $filenamePattern = null, ?array $genreList = null, ?string $metadataWriteMode = null, ?string $metadataTarget = null, ?string $sidecarLocation = null, ?array $organize = null): DataResponse {
 		$userId = $this->uid();
 		$params = $this->request->getParams();
 		$update = [];
@@ -124,12 +125,59 @@ class SettingsController extends AbstractOCSController {
 			}
 			$update['sidecarLocation'] = $sidecarLocation;
 		}
+		if (array_key_exists('organize', $params)) {
+			$update['organize'] = $this->validateOrganize($organize);
+		}
 
 		$result = $this->settings->set($userId, $update);
 		$folders = is_array($result['libraryFolders'] ?? null) ? array_values(array_filter($result['libraryFolders'], 'is_string')) : [];
 		$result['missingFolders'] = $this->settings->missingFolders($userId, $folders);
 		/** @var EbookReaderSettings $result */
 		return new DataResponse($result);
+	}
+
+	/**
+	 * Only the keys that were sent are returned (partial update). The target folder is not checked for existence:
+	 * "Rename / organise" creates a missing target folder.
+	 *
+	 * @param array<array-key, mixed>|null $organize
+	 * @return array{pattern?: string, targetFolder?: string, afterUpload?: bool}
+	 * @throws OCSBadRequestException
+	 */
+	private function validateOrganize(?array $organize): array {
+		if ($organize === null || is_int(array_key_first($organize))) {
+			throw new OCSBadRequestException('organize must be an object');
+		}
+		$out = [];
+		if (array_key_exists('pattern', $organize)) {
+			/** @var mixed $pattern */
+			$pattern = $organize['pattern'];
+			if (!is_string($pattern) || strlen(trim($pattern)) > SettingsService::MAX_ORGANIZE_PATTERN || str_contains($pattern, "\0")) {
+				throw new OCSBadRequestException('organize.pattern must be a string (max ' . SettingsService::MAX_ORGANIZE_PATTERN . ' characters)');
+			}
+			$out['pattern'] = trim($pattern);
+		}
+		if (array_key_exists('targetFolder', $organize)) {
+			/** @var mixed $folder */
+			$folder = $organize['targetFolder'];
+			if (!is_string($folder) || strlen($folder) > 4000 || str_contains($folder, "\0")) {
+				throw new OCSBadRequestException('organize.targetFolder must be a path');
+			}
+			$path = trim(str_replace('\\', '/', $folder), '/');
+			if (in_array('..', explode('/', $path), true)) {
+				throw new OCSBadRequestException('organize.targetFolder must be a path');
+			}
+			$out['targetFolder'] = $path === '' ? '' : '/' . $path;
+		}
+		if (array_key_exists('afterUpload', $organize)) {
+			/** @var mixed $afterUpload */
+			$afterUpload = $organize['afterUpload'];
+			if (!is_bool($afterUpload)) {
+				throw new OCSBadRequestException('organize.afterUpload must be true or false');
+			}
+			$out['afterUpload'] = $afterUpload;
+		}
+		return $out;
 	}
 
 	/**

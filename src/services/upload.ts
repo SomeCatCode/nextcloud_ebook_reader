@@ -116,7 +116,39 @@ export interface RunningUpload {
 	/** 0..1 */
 	progress: () => number
 	cancel: () => void
-	done: Promise<void>
+	/** resolves with the file id of the new file, 0 if the server did not report one */
+	done: Promise<number>
+}
+
+/**
+ * File id from the `OC-FileId` header of an upload response ("00001234ocabcdef" -> 1234), 0 if there is none.
+ *
+ * @param headers response headers of the PUT (or of the MOVE that ends a chunked upload)
+ */
+export function fileIdOfUpload(headers: unknown): number {
+	if (!headers || typeof headers !== 'object') {
+		return 0
+	}
+	const bag = headers as { get?: (name: string) => unknown } & Record<string, unknown>
+	const raw = typeof bag.get === 'function' ? bag.get('oc-fileid') : (bag['oc-fileid'] ?? bag['OC-FileId'])
+	return parseInt(String(raw ?? ''), 10) || 0
+}
+
+const FILE_ID_PROPFIND = '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:prop><oc:fileid/></d:prop></d:propfind>'
+
+/**
+ * File id of a file in a folder, 0 if the file is not there.
+ *
+ * @param folder user-relative folder path
+ * @param name file name
+ */
+export async function fileIdOf(folder: string, name: string): Promise<number> {
+	try {
+		const res = await getClient().stat(davPath(folder) + '/' + name, { details: true, data: FILE_ID_PROPFIND }) as { data?: { props?: { fileid?: unknown } } }
+		return parseInt(String(res.data?.props?.fileid ?? ''), 10) || 0
+	} catch {
+		return 0
+	}
 }
 
 /**
@@ -139,6 +171,6 @@ export function uploadFile(folder: string, name: string, file: File): RunningUpl
 			promise.cancel()
 			uploader.queue.find((q) => q.file === file)?.cancel()
 		},
-		done: promise.then(() => undefined),
+		done: promise.then((upload) => fileIdOfUpload((upload as { response?: { headers?: unknown } } | undefined)?.response?.headers)),
 	}
 }

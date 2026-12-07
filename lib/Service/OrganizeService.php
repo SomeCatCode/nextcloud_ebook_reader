@@ -15,6 +15,7 @@ use OCA\EbookReader\Db\Tag;
 use OCA\EbookReader\Db\TagMapper;
 use OCA\EbookReader\Metadata\SidecarService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IFilenameValidator;
 use OCP\Files\IRootFolder;
@@ -253,8 +254,8 @@ class OrganizeService {
 
 		foreach ($fileIds as $fileId) {
 			try {
-				$book = $this->bookMapper->findByUserAndFile($userId, $fileId);
 				$node = $this->library->getFileForUser($userId, $fileId);
+				$book = $this->bookOf($userId, $fileId, $node);
 			} catch (DoesNotExistException|NotFoundException) {
 				$items[] = ['fileId' => $fileId, 'from' => '', 'to' => '', 'status' => 'error', 'message' => 'Book not found.'];
 				continue;
@@ -323,6 +324,32 @@ class OrganizeService {
 			$this->removeEmptyFolders($userId, $userFolder, array_map('strval', array_keys($sourceFolders)));
 		}
 		return $items;
+	}
+
+	/**
+	 * The library entry of a file. A file that was uploaded a moment ago may not be indexed yet (the server indexes
+	 * files over 20 MB in a background job): it is indexed now, so that an upload can be organised at once.
+	 *
+	 * @throws DoesNotExistException the file is not a book of the library
+	 */
+	private function bookOf(string $userId, int $fileId, File $node): Book {
+		try {
+			return $this->bookMapper->findByUserAndFile($userId, $fileId);
+		} catch (DoesNotExistException $e) {
+			if (!$this->library->isInLibrary($userId, $node)) {
+				throw $e;
+			}
+			try {
+				$book = $this->library->indexFile($userId, $node);
+			} catch (\Throwable $indexError) {
+				$this->logger->info('Organise: cannot index file ' . $fileId . ': ' . $indexError->getMessage(), ['app' => 'ebookreader']);
+				throw $e;
+			}
+			if ($book === null) {
+				throw $e;
+			}
+			return $book;
+		}
 	}
 
 	private function extensionOf(string $filename): string {
