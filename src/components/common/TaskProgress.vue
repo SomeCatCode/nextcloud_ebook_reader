@@ -47,7 +47,8 @@ const label = computed(() => {
 	display: flex;
 	flex-direction: column;
 	gap: 12px;
-	min-width: min(420px, 80vw);
+	// never wider than the container: a small dialog is narrower than 420px
+	min-width: min(420px, 100%);
 
 	p {
 		margin: 0;

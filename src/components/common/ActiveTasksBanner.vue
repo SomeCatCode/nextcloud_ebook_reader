@@ -113,6 +113,12 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped lang="scss">
+// NcNoteCard puts the content into a div that is only as wide as its content.
+.tasks-banner > :deep(div:last-child) {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
 .tasks-banner__title {
 	margin: 0 0 8px;
 	font-weight: 600;

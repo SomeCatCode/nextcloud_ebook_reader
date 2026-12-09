@@ -32,6 +32,14 @@
 					'page-grid__page--selected': selected.has(item.id),
 					'page-grid__page--removed': removed.has(item.id),
 				}">
+				<label class="page-grid__select">
+					<input
+						type="checkbox"
+						:checked="selected.has(item.id)"
+						:aria-label="t('ebookreader', 'Page {n}', { n: index + 1 })"
+						@change="toggle(item.id)">
+					<span aria-hidden="true">{{ index + 1 }}</span>
+				</label>
 				<img
 					:src="itemUrl(fileId, item.id, state.structure.value?.etag)"
 					loading="lazy"
@@ -39,14 +47,13 @@
 					:alt="t('ebookreader', 'Page {n}', { n: index + 1 })"
 					@click="toggle(item.id)">
 				<figcaption>
-					<label>
-						<input type="checkbox" :checked="selected.has(item.id)" @change="toggle(item.id)">
-						{{ index + 1 }}
-					</label>
-					<span v-if="isCover(item.id)" class="badge">{{ t('ebookreader', 'Cover') }}</span>
+					<span v-if="isCover(item.id)" class="page-grid__cover">{{ t('ebookreader', 'Cover') }}</span>
 					<NcButton
 						v-else
-						variant="tertiary"
+						variant="secondary"
+						size="small"
+						wide
+						:title="t('ebookreader', 'Use as cover')"
 						:disabled="disabled || removed.has(item.id)"
 						@click="state.setCover({ source: 'item', itemId: item.id })">
 						{{ t('ebookreader', 'Use as cover') }}
@@ -136,7 +143,8 @@ function restoreSelected(): void {
 
 	&__grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+		// wide enough for the text of the cover button
+		grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
 		gap: 10px;
 	}
 
@@ -151,6 +159,7 @@ function restoreSelected(): void {
 		cursor: grab;
 
 		img {
+			display: block;
 			width: 100%;
 			height: 170px;
 			object-fit: contain;
@@ -158,11 +167,11 @@ function restoreSelected(): void {
 		}
 
 		figcaption {
-			display: flex;
-			align-items: center;
-			justify-content: space-between;
-			gap: 4px;
-			font-size: 0.85em;
+			font-size: 0.8em;
+
+			:deep(.button-vue) {
+				font-size: inherit;
+			}
 		}
 
 		&--selected {
@@ -176,9 +185,34 @@ function restoreSelected(): void {
 	}
 }
 
-.badge {
-	padding: 1px 8px;
+// The selection box and the page number are one row above the thumbnail, away from the cover button.
+.page-grid__select {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 2px;
+	font-size: 0.85em;
+	line-height: 1.2;
+	cursor: pointer;
+
+	// Nextcloud core gives every input a width of 130px and a minimum height.
+	input {
+		width: 16px;
+		height: 16px;
+		min-height: 0;
+		margin: 0;
+		cursor: pointer;
+	}
+}
+
+.page-grid__cover {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: var(--clickable-area-small, 24px);
 	border-radius: var(--border-radius-pill);
-	background: var(--color-primary-element-light);
+	background: var(--color-primary-element);
+	color: var(--color-primary-element-text);
+	font-weight: bold;
 }
 </style>

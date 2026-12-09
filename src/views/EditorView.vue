@@ -692,7 +692,7 @@ async function convertCbr(): Promise<void> {
 </script>
 
 <style scoped lang="scss">
-.editor-view__progress { display: flex; flex-direction: column; gap: 12px; min-width: min(420px, 80vw); }
+.editor-view__progress { display: flex; flex-direction: column; gap: 12px; min-width: min(420px, 100%); }
 .editor-view__progress-row { display: flex; align-items: center; gap: 8px; }
 .editor-view__muted { opacity: .7; font-size: .9em; }
 .editor-view {
