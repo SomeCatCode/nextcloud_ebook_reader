@@ -138,3 +138,37 @@ export function planNavigation(target: ReaderLocator | string, ctx: NavContext):
 	}
 	return steps
 }
+
+/** The part of foliate's paginator that says where the screen is inside a scrolled chapter. */
+export interface ScrollState {
+	scrolled?: boolean
+	start?: number
+	end?: number
+	viewSize?: number
+}
+
+/**
+ * Scrolled text at the outer edge of the book: the screen shows the start of the first chapter
+ * (`dir` -1) or the end of the last chapter (`dir` 1). There is no page and no chapter in this
+ * direction. foliate's paginator does not check this in scrolled mode: its page turn fails there.
+ *
+ * @param renderer
+ * @param sections sections of the book in reading order
+ * @param index index of the shown section
+ * @param dir 1 = forward, -1 = back
+ */
+export function atScrolledBookEdge(renderer: ScrollState | null | undefined, sections: { linear?: string }[], index: number, dir: 1 | -1): boolean {
+	if (!renderer?.scrolled || typeof renderer.start !== 'number' || typeof renderer.end !== 'number' || typeof renderer.viewSize !== 'number') {
+		return false
+	}
+	// the same limits as the paginator: with more text in this direction the page turn only scrolls
+	if (dir === 1 ? renderer.viewSize - renderer.end > 2 : renderer.start > 0) {
+		return false
+	}
+	for (let i = index + dir; i >= 0 && i < sections.length; i += dir) {
+		if (sections[i]?.linear !== 'no') {
+			return false
+		}
+	}
+	return true
+}

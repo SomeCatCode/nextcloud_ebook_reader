@@ -4,7 +4,8 @@
  */
 
 export type ReaderFormat = 'epub' | 'mobi' | 'azw3' | 'fb2' | 'fbz' | 'cbz' | 'cbr' | 'cb7' | 'cbt'
-export type ReaderThemeName = 'auto' | 'light' | 'dark' | 'sepia'
+/** `black` is a dark theme with a pure black background (OLED screens). */
+export type ReaderThemeName = 'auto' | 'light' | 'dark' | 'sepia' | 'black'
 
 /** Readium-compatible locator (mirrors CONTRACTS section 3). */
 export interface ReaderLocator {
@@ -23,7 +24,10 @@ export interface ReaderLayout {
 	flow?: 'paginated' | 'scrolled'
 	/** 1 = single column, 2 = allow two columns on wide screens */
 	maxColumns?: number
+	/** space above and below the text in px (default 48) */
 	margin?: number
+	/** space at the left and right of the text in percent of the width (reflowable books, default 7) */
+	gap?: number
 	/** comics */
 	comicSpread?: 'single' | 'double'
 	/** comics: right-to-left reading direction (manga) */
@@ -44,6 +48,24 @@ export interface ReaderTypography {
 	fontSize?: number
 	fontFamily?: string
 	lineHeight?: number
+	/** text colour as `#rrggbb`; empty or missing = the colour of the theme */
+	textColor?: string
+	/** true = justified paragraphs; false or missing = the alignment of the book */
+	justify?: boolean
+	/** true = automatic hyphenation; false or missing = the hyphenation of the book */
+	hyphenate?: boolean
+	/** space between paragraphs in em (0 to 4); negative or missing = the space of the book */
+	paragraphSpacing?: number
+	/** indent of the first line of a paragraph in em (0 to 4); negative or missing = the indent of the book */
+	textIndent?: number
+	/** additional space between words in px (0 to 16); 0 or missing = normal */
+	wordSpacing?: number
+	/** additional space between characters in px (0 to 8); 0 or missing = normal */
+	letterSpacing?: number
+	/** true = the colours of the theme also replace the colours of the book on the light theme */
+	overrideColors?: boolean
+	/** images on the dark themes: `dim` = darker, `invert` = inverted (black line art on a dark page) */
+	darkImages?: 'none' | 'dim' | 'invert'
 }
 
 export interface ReaderOptions {

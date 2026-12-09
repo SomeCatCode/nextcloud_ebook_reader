@@ -23,11 +23,11 @@ import type {
  */
 import { collapseCfi, colorValue, locatorOnPage } from './annotations.ts'
 import { comicFilter } from './comic-filter.ts'
-import { planNavigation, toLocator } from './locator.ts'
-import { LongstripView } from './longstrip.ts'
+import { atScrolledBookEdge, planNavigation, toLocator } from './locator.ts'
+import { LongstripView, stripProgress } from './longstrip.ts'
 import { openBook } from './open-book.ts'
 import { hardenBook, SECTION_CSP } from './secure-sections.ts'
-import { buildCss } from './themes.ts'
+import { buildCss, themeBackground } from './themes.ts'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any
@@ -110,8 +110,7 @@ export function createReader(container: HTMLElement, options: ReaderOptions = {}
 	 *
 	 */
 	function getComputedBackground(): string {
-		const dark = theme === 'dark' || (theme === 'auto' && prefersDark())
-		return theme === 'sepia' ? '#f4ecd8' : (dark ? '#1c1c1e' : '#ffffff')
+		return themeBackground(theme, prefersDark())
 	}
 
 	/**
@@ -138,6 +137,11 @@ export function createReader(container: HTMLElement, options: ReaderOptions = {}
 		r.setAttribute('flow', layout.flow === 'scrolled' ? 'scrolled' : 'paginated')
 		r.setAttribute('max-column-count', String(layout.maxColumns ?? 2))
 		r.setAttribute('margin', `${layout.margin ?? 48}px`)
+		if (typeof layout.gap === 'number' && Number.isFinite(layout.gap)) {
+			r.setAttribute('gap', `${Math.max(0, Math.min(30, layout.gap))}%`)
+		} else {
+			r.removeAttribute('gap')
+		}
 		r.setAttribute('animated', '')
 	}
 
@@ -299,6 +303,16 @@ export function createReader(container: HTMLElement, options: ReaderOptions = {}
 	}
 
 	/**
+	 * Scrolled text at the first or the last position of the book: a page turn in this direction does nothing.
+	 *
+	 * @param dir 1 = forward, -1 = back
+	 */
+	function atBookEdge(dir: 1 | -1): boolean {
+		const index: number = view?.lastLocation?.section?.current ?? 0
+		return atScrolledBookEdge(view?.renderer, opened?.book.sections ?? [], index, dir)
+	}
+
+	/**
 	 * Whether the end of the book is on screen: the spread with the last page (fixed layout), or the last page of
 	 * the last section (paged text), or its bottom (scrolled text).
 	 *
@@ -343,15 +357,17 @@ export function createReader(container: HTMLElement, options: ReaderOptions = {}
 			sectionHref: String(section?.id ?? ''),
 		}, isComic)
 		lastLocator = locator
+		const atEnd = rendererAtEnd(index)
+		// foliate reports the position of the top of the screen: the last page of a book would stay below 100 % and below the last page number
 		const percentage = isComic
 			? (info && info.pageCount > 0 ? (index + 1) / info.pageCount : 0)
-			: (loc.fraction ?? 0)
+			: (atEnd ? 1 : (loc.fraction ?? 0))
 		emit('relocate', {
 			locator,
 			percentage,
-			atEnd: rendererAtEnd(index),
+			atEnd,
 			label: loc.tocItem?.label,
-			page: isComic ? { current: index + 1, total: info?.pageCount ?? 0 } : (loc.location ? { current: loc.location.current + 1, total: loc.location.total } : undefined),
+			page: isComic ? { current: index + 1, total: info?.pageCount ?? 0 } : (loc.location ? { current: atEnd ? loc.location.total : loc.location.current + 1, total: loc.location.total } : undefined),
 		})
 	}
 
@@ -448,11 +464,13 @@ export function createReader(container: HTMLElement, options: ReaderOptions = {}
 		// the position inside a (tall) strip page matters: keep it, unlike paged comics
 		locator.locations = { ...locator.locations, progression: Math.round(progression * 1e5) / 1e5 }
 		lastLocator = locator
+		// the locator keeps the real scroll position: the reader opens the comic again at this position
+		const shown = stripProgress(index, total, atEnd)
 		emit('relocate', {
 			locator,
-			percentage: total > 0 ? Math.min(1, (index + 1) / total) : 0,
+			percentage: shown.percentage,
 			atEnd,
-			page: { current: index + 1, total },
+			page: { current: shown.current, total },
 		})
 	}
 
@@ -593,11 +611,17 @@ export function createReader(container: HTMLElement, options: ReaderOptions = {}
 				strip.next()
 				return
 			}
+			if (atBookEdge(1)) {
+				return
+			}
 			await view?.next()
 		},
 		async prev() {
 			if (strip) {
 				strip.prev()
+				return
+			}
+			if (atBookEdge(-1)) {
 				return
 			}
 			await view?.prev()

@@ -7,6 +7,18 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unreleased]
 
+## 1.0.5 – 2026-12-09
+
+### Behoben
+- **Reader: lesbarer Text im dunklen Design und im Design „Sepia“.** Manche Bücher legen eine feste Textfarbe fest, zum Beispiel Schwarz. Im dunklen Design war dieser Text schwarz auf dunklem Hintergrund. Im dunklen Design und im Design „Sepia“ ersetzt der Reader jetzt die Textfarben und die Hintergrundfarben des Buchs durch die Farben des Designs. Links behalten die Linkfarbe des Designs. Bilder bleiben unverändert. Das helle Design zeigt weiterhin die Farben des Buchs.
+- **Reader: Fehler am Ende des Buchs im Scroll-Modus.** Im Scroll-Modus zeigte das Blättern am Ende des letzten Kapitels einen Fehler. Derselbe Fehler trat am Anfang des ersten Kapitels auf. Jetzt bleibt der Reader an dieser Position.
+- **Reader: 100 % am Ende des Buchs.** Der Reader berechnete den Fortschritt vom oberen Rand des Bildschirms. Auf der letzten Seite blieb der Fortschritt unter 100 %. Jetzt beträgt der Fortschritt 100 %, wenn das Ende des Buchs auf dem Bildschirm ist.
+- **Reader: letzte Seite im langen Streifen.** Der lange Streifen zeigte die Seite am oberen Rand des Bildschirms an. Am Ende eines Comics zeigte der Reader die vorletzte Seite und weniger als 100 %. Jetzt zeigt der Reader die letzte Seite und 100 %, wenn das Ende des langen Streifens auf dem Bildschirm ist.
+
+### Geändert
+- **Reader-Kern: neue Optionen für die Android-App.** `packages/reader-core` hat das Design `black` (schwarzer Hintergrund), die Option `textColor` (Textfarbe als `#rrggbb`) und die Option `gap` (Abstand links und rechts vom Text in Prozent). Der Web-Reader bietet diese Optionen noch nicht an.
+- **Reader-Kern: Optionen für das Textlayout für die Android-App.** `packages/reader-core` hat diese neuen Typografie-Optionen: `justify`, `hyphenate`, `paragraphSpacing`, `textIndent`, `wordSpacing`, `letterSpacing`, `overrideColors` (die Farben des Designs ersetzen die Farben des Buchs auch im hellen Design) und `darkImages` (Bilder in den dunklen Designs abdunkeln oder invertieren). Der Web-Reader bietet diese Optionen noch nicht an.
+
 ## 1.0.4 – 2026-12-09
 
 ### Hinzugefügt
