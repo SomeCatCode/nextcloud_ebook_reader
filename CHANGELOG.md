@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ### Changed
 - **Reader core: new options for the Android app.** `packages/reader-core` has the theme `black` (black background), the option `textColor` (text colour as `#rrggbb`) and the option `gap` (space at the left and right of the text in percent). The web reader does not offer these options yet.
+- **Reader core: text layout options for the Android app.** `packages/reader-core` has these new typography options: `justify`, `hyphenate`, `paragraphSpacing`, `textIndent`, `wordSpacing`, `letterSpacing`, `overrideColors` (the colours of the theme also replace the colours of the book on the light theme) and `darkImages` (dim or invert images on the dark themes). The web reader does not offer these options yet.
 
 ## 1.0.4 – 2026-12-09
 

@@ -12,6 +12,7 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ### Geändert
 - **Reader-Kern: neue Optionen für die Android-App.** `packages/reader-core` hat das Design `black` (schwarzer Hintergrund), die Option `textColor` (Textfarbe als `#rrggbb`) und die Option `gap` (Abstand links und rechts vom Text in Prozent). Der Web-Reader bietet diese Optionen noch nicht an.
+- **Reader-Kern: Optionen für das Textlayout für die Android-App.** `packages/reader-core` hat diese neuen Typografie-Optionen: `justify`, `hyphenate`, `paragraphSpacing`, `textIndent`, `wordSpacing`, `letterSpacing`, `overrideColors` (die Farben des Designs ersetzen die Farben des Buchs auch im hellen Design) und `darkImages` (Bilder in den dunklen Designs abdunkeln oder invertieren). Der Web-Reader bietet diese Optionen noch nicht an.
 
 ## 1.0.4 – 2026-12-09
 

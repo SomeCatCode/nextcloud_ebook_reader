@@ -91,4 +91,43 @@ describe('buildCss', () => {
 		expect(css).toContain('font-family: serif !important')
 		expect(css).toContain('line-height: 1.8 !important')
 	})
+
+	it('adds no layout rule without a layout option', () => {
+		const css = buildCss('light', false, { paragraphSpacing: -1, textIndent: -1, wordSpacing: 0, letterSpacing: 0, justify: false, hyphenate: false, darkImages: 'none' })
+		expect(css).not.toMatch(/text-align|hyphens|margin-top|text-indent|word-spacing|letter-spacing|filter/)
+	})
+
+	it('justifies and hyphenates paragraphs', () => {
+		const css = buildCss('light', false, { justify: true, hyphenate: true })
+		// a class of the book (centred text) must still win: no !important
+		expect(css).toContain('p, li, blockquote, dd { text-align: justify; }')
+		expect(css).toContain('hyphens: auto !important')
+	})
+
+	it('sets paragraph spacing, indent, word and letter spacing inside the limits', () => {
+		const css = buildCss('light', false, { paragraphSpacing: 0, textIndent: 1.5, wordSpacing: 3, letterSpacing: 0.5 })
+		expect(css).toContain('p { margin-top: 0em !important; margin-bottom: 0em !important; }')
+		expect(css).toContain('p { text-indent: 1.5em !important; }')
+		expect(css).toContain('word-spacing: 3px !important')
+		expect(css).toContain('letter-spacing: 0.5px !important')
+		const limited = buildCss('light', false, { paragraphSpacing: 99, textIndent: Number.NaN, wordSpacing: 99, letterSpacing: Number.POSITIVE_INFINITY })
+		expect(limited).toContain('margin-top: 4em')
+		expect(limited).not.toContain('text-indent')
+		expect(limited).toContain('word-spacing: 16px')
+		expect(limited).not.toContain('letter-spacing')
+	})
+
+	it('replaces the colours of the book on the light theme on request', () => {
+		expect(buildCss('light', false, {})).not.toContain('color: inherit !important')
+		expect(buildCss('light', false, { overrideColors: true })).toContain('body * { color: inherit !important; }')
+	})
+
+	it('dims or inverts images only on the dark themes', () => {
+		expect(buildCss('dark', false, { darkImages: 'dim' })).toContain('img, svg image { filter: brightness(0.7) !important; }')
+		expect(buildCss('black', false, { darkImages: 'invert' })).toContain('filter: invert(1) hue-rotate(180deg) !important')
+		expect(buildCss('auto', true, { darkImages: 'invert' })).toContain('invert(1)')
+		expect(buildCss('light', false, { darkImages: 'invert' })).not.toContain('filter')
+		expect(buildCss('sepia', false, { darkImages: 'dim' })).not.toContain('filter')
+		expect(buildCss('dark', false, { darkImages: 'none' })).not.toContain('filter')
+	})
 })

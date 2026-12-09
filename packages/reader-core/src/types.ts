@@ -50,6 +50,22 @@ export interface ReaderTypography {
 	lineHeight?: number
 	/** text colour as `#rrggbb`; empty or missing = the colour of the theme */
 	textColor?: string
+	/** true = justified paragraphs; false or missing = the alignment of the book */
+	justify?: boolean
+	/** true = automatic hyphenation; false or missing = the hyphenation of the book */
+	hyphenate?: boolean
+	/** space between paragraphs in em (0 to 4); negative or missing = the space of the book */
+	paragraphSpacing?: number
+	/** indent of the first line of a paragraph in em (0 to 4); negative or missing = the indent of the book */
+	textIndent?: number
+	/** additional space between words in px (0 to 16); 0 or missing = normal */
+	wordSpacing?: number
+	/** additional space between characters in px (0 to 8); 0 or missing = normal */
+	letterSpacing?: number
+	/** true = the colours of the theme also replace the colours of the book on the light theme */
+	overrideColors?: boolean
+	/** images on the dark themes: `dim` = darker, `invert` = inverted (black line art on a dark page) */
+	darkImages?: 'none' | 'dim' | 'invert'
 }
 
 export interface ReaderOptions {
