@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ## [Unreleased]
 
+## 1.0.4 – 2026-12-09
+
 ### Added
 - **Sort uploaded books into folders** ([#86](https://github.com/SomeCatCode/nextcloud_ebook_reader/issues/86)). After an upload in the app, "Rename / organise" can open for the new books. The dialog shows where each book goes. The books move only after "Apply".
   - **New switch "Sort new books into folders after the upload".** The switch is in the settings and in the upload panel. With the switch on, the dialog opens after each upload. With the switch off, the upload panel shows the button "Sort into folders…".
