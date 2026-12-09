@@ -24,7 +24,7 @@ import type {
 import { collapseCfi, colorValue, locatorOnPage } from './annotations.ts'
 import { comicFilter } from './comic-filter.ts'
 import { atScrolledBookEdge, planNavigation, toLocator } from './locator.ts'
-import { LongstripView } from './longstrip.ts'
+import { LongstripView, stripProgress } from './longstrip.ts'
 import { openBook } from './open-book.ts'
 import { hardenBook, SECTION_CSP } from './secure-sections.ts'
 import { buildCss, themeBackground } from './themes.ts'
@@ -464,11 +464,13 @@ export function createReader(container: HTMLElement, options: ReaderOptions = {}
 		// the position inside a (tall) strip page matters: keep it, unlike paged comics
 		locator.locations = { ...locator.locations, progression: Math.round(progression * 1e5) / 1e5 }
 		lastLocator = locator
+		// the locator keeps the real scroll position: the reader opens the comic again at this position
+		const shown = stripProgress(index, total, atEnd)
 		emit('relocate', {
 			locator,
-			percentage: total > 0 ? Math.min(1, (index + 1) / total) : 0,
+			percentage: shown.percentage,
 			atEnd,
-			page: { current: index + 1, total },
+			page: { current: shown.current, total },
 		})
 	}
 
