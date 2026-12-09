@@ -7,6 +7,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unreleased]
 
+## 1.0.5 – 2026-12-09
+
 ### Behoben
 - **Reader: lesbarer Text im dunklen Design und im Design „Sepia“.** Manche Bücher legen eine feste Textfarbe fest, zum Beispiel Schwarz. Im dunklen Design war dieser Text schwarz auf dunklem Hintergrund. Im dunklen Design und im Design „Sepia“ ersetzt der Reader jetzt die Textfarben und die Hintergrundfarben des Buchs durch die Farben des Designs. Links behalten die Linkfarbe des Designs. Bilder bleiben unverändert. Das helle Design zeigt weiterhin die Farben des Buchs.
 - **Reader: Fehler am Ende des Buchs im Scroll-Modus.** Im Scroll-Modus zeigte das Blättern am Ende des letzten Kapitels einen Fehler. Derselbe Fehler trat am Anfang des ersten Kapitels auf. Jetzt bleibt der Reader an dieser Position.

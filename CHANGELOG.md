@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ## [Unreleased]
 
+## 1.0.5 – 2026-12-09
+
 ### Fixed
 - **Reader: readable text on the dark theme and the sepia theme.** Some books set a fixed text colour, for example black. On the dark theme this text was black on a dark background. On the dark theme and the sepia theme the reader now replaces the text colours and the background colours of the book with the colours of the theme. Links keep the link colour of the theme. Images are not changed. The light theme still shows the colours of the book.
 - **Reader: error at the end of the book in scrolled mode.** In scrolled mode a page turn at the end of the last chapter showed an error. The same error occurred at the start of the first chapter. Now the reader stays at this position.
