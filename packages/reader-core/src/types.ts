@@ -4,7 +4,8 @@
  */
 
 export type ReaderFormat = 'epub' | 'mobi' | 'azw3' | 'fb2' | 'fbz' | 'cbz' | 'cbr' | 'cb7' | 'cbt'
-export type ReaderThemeName = 'auto' | 'light' | 'dark' | 'sepia'
+/** `black` is a dark theme with a pure black background (OLED screens). */
+export type ReaderThemeName = 'auto' | 'light' | 'dark' | 'sepia' | 'black'
 
 /** Readium-compatible locator (mirrors CONTRACTS section 3). */
 export interface ReaderLocator {
@@ -23,7 +24,10 @@ export interface ReaderLayout {
 	flow?: 'paginated' | 'scrolled'
 	/** 1 = single column, 2 = allow two columns on wide screens */
 	maxColumns?: number
+	/** space above and below the text in px (default 48) */
 	margin?: number
+	/** space at the left and right of the text in percent of the width (reflowable books, default 7) */
+	gap?: number
 	/** comics */
 	comicSpread?: 'single' | 'double'
 	/** comics: right-to-left reading direction (manga) */
@@ -44,6 +48,8 @@ export interface ReaderTypography {
 	fontSize?: number
 	fontFamily?: string
 	lineHeight?: number
+	/** text colour as `#rrggbb`; empty or missing = the colour of the theme */
+	textColor?: string
 }
 
 export interface ReaderOptions {

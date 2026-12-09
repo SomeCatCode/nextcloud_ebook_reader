@@ -7,6 +7,12 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unreleased]
 
+### Behoben
+- **Reader: lesbarer Text im dunklen Design und im Design „Sepia“.** Manche Bücher legen eine feste Textfarbe fest, zum Beispiel Schwarz. Im dunklen Design war dieser Text schwarz auf dunklem Hintergrund. Im dunklen Design und im Design „Sepia“ ersetzt der Reader jetzt die Textfarben und die Hintergrundfarben des Buchs durch die Farben des Designs. Links behalten die Linkfarbe des Designs. Bilder bleiben unverändert. Das helle Design zeigt weiterhin die Farben des Buchs.
+
+### Geändert
+- **Reader-Kern: neue Optionen für die Android-App.** `packages/reader-core` hat das Design `black` (schwarzer Hintergrund), die Option `textColor` (Textfarbe als `#rrggbb`) und die Option `gap` (Abstand links und rechts vom Text in Prozent). Der Web-Reader bietet diese Optionen noch nicht an.
+
 ## 1.0.4 – 2026-12-09
 
 ### Hinzugefügt
