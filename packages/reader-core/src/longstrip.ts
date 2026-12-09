@@ -330,3 +330,20 @@ export class LongstripView {
 		this.opts.onTap(f < SIDE_ZONE ? 'left' : (f > 1 - SIDE_ZONE ? 'right' : 'center'))
 	}
 }
+
+/**
+ * Page number and progress that the reader shows for a position in the long strip. The position is the page at
+ * the top of the screen. At the end of the strip the top of the screen is often still in an earlier page:
+ * then the last page counts.
+ *
+ * @param index page at the top of the screen
+ * @param total number of pages
+ * @param atEnd the bottom of the last page is on the screen
+ */
+export function stripProgress(index: number, total: number, atEnd: boolean): { current: number, percentage: number } {
+	if (total <= 0) {
+		return { current: 0, percentage: 0 }
+	}
+	const current = atEnd ? total : Math.min(total, Math.max(1, index + 1))
+	return { current, percentage: current / total }
+}

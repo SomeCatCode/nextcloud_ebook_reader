@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { LongstripView } from './longstrip.ts'
+import { LongstripView, stripProgress } from './longstrip.ts'
 
 /** IntersectionObserver stand-in: tests trigger intersections by hand */
 class FakeIntersectionObserver {
@@ -145,5 +145,22 @@ describe('LongstripView', () => {
 		view.destroy()
 		expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:x')
 		expect(host.children).toHaveLength(0)
+	})
+})
+
+describe('stripProgress', () => {
+	it('reports the page at the top of the screen', () => {
+		expect(stripProgress(0, 8, false)).toEqual({ current: 1, percentage: 0.125 })
+		expect(stripProgress(6, 8, false)).toEqual({ current: 7, percentage: 0.875 })
+	})
+
+	it('reports the last page and 100 % at the end of the strip', () => {
+		expect(stripProgress(6, 8, true)).toEqual({ current: 8, percentage: 1 })
+		expect(stripProgress(0, 1, true)).toEqual({ current: 1, percentage: 1 })
+	})
+
+	it('stays inside the book', () => {
+		expect(stripProgress(0, 0, true)).toEqual({ current: 0, percentage: 0 })
+		expect(stripProgress(12, 8, false)).toEqual({ current: 8, percentage: 1 })
 	})
 })
