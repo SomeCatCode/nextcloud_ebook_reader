@@ -26,6 +26,7 @@ The old single params `genre`, `tag`, `author`, `series`, `format` keep working:
 
 ### Organise (owner V2-A)
 - `POST /organize/preview` with body `{fileIds: int[], pattern: string, targetFolder?: string}` → `{items: [{fileId, from, to, status: 'move'|'unchanged'|'conflict'|'error', message?}]}`
+  - A file of the library that is not indexed yet (uploaded a moment ago, over 20 MB) is indexed by this call (added after 1.0.3).
 - `POST /organize/apply` with the same body → `{items: [...same, status 'moved'|'unchanged'|'failed'], moved: int, failed: int}`
 
 Pattern rules:

@@ -35,6 +35,7 @@ import type {
 	SeriesEntry,
 	SeriesQuery,
 	Settings,
+	SettingsPatch,
 	ShareCreated,
 	Sharee,
 	ShareOverview,
@@ -435,7 +436,7 @@ export function getSettings(): Promise<Settings> {
  *
  * @param settings
  */
-export function putSettings(settings: Partial<Settings>): Promise<Settings> {
+export function putSettings(settings: SettingsPatch): Promise<Settings> {
 	return request<Settings>('put', '/settings', { body: settings })
 }
 

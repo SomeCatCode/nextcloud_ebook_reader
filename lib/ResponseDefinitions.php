@@ -107,6 +107,7 @@ namespace OCA\EbookReader;
  *     metadataWriteMode: string,
  *     metadataTarget: string,
  *     sidecarLocation: string,
+ *     organize: array{pattern: string, targetFolder: string, afterUpload: bool},
  *     missingFolders: list<string>,
  * }
  *

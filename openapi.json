@@ -966,6 +966,7 @@
                     "metadataWriteMode",
                     "metadataTarget",
                     "sidecarLocation",
+                    "organize",
                     "missingFolders"
                 ],
                 "properties": {
@@ -999,6 +1000,25 @@
                     },
                     "sidecarLocation": {
                         "type": "string"
+                    },
+                    "organize": {
+                        "type": "object",
+                        "required": [
+                            "pattern",
+                            "targetFolder",
+                            "afterUpload"
+                        ],
+                        "properties": {
+                            "pattern": {
+                                "type": "string"
+                            },
+                            "targetFolder": {
+                                "type": "string"
+                            },
+                            "afterUpload": {
+                                "type": "boolean"
+                            }
+                        }
                     },
                     "missingFolders": {
                         "type": "array",
@@ -11135,6 +11155,23 @@
                                         "nullable": true,
                                         "default": null,
                                         "description": "Where sidecar files are stored: \"beside\" (default, hidden .<book>.opf next to the book) or \"meta\" (hidden .meta folder per directory); changing it moves the existing sidecars in the background"
+                                    },
+                                    "organize": {
+                                        "type": "object",
+                                        "nullable": true,
+                                        "default": null,
+                                        "description": "What \"Rename / organise\" remembers: the last pattern, the last target folder, and whether the dialog opens after an upload (partial update)",
+                                        "properties": {
+                                            "pattern": {
+                                                "type": "string"
+                                            },
+                                            "targetFolder": {
+                                                "type": "string"
+                                            },
+                                            "afterUpload": {
+                                                "type": "boolean"
+                                            }
+                                        }
                                     }
                                 }
                             }

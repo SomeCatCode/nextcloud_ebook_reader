@@ -7,6 +7,14 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unreleased]
 
+### Hinzugefügt
+- **Hochgeladene Bücher in Ordner einsortieren** ([#86](https://github.com/SomeCatCode/nextcloud_ebook_reader/issues/86)). Nach einem Upload in der App kann sich „Umbenennen / organisieren“ für die neuen Bücher öffnen. Der Dialog zeigt das Ziel jedes Buchs. Die Bücher werden erst nach „Anwenden“ verschoben.
+  - **Neuer Schalter „Neue Bücher nach dem Upload in Ordner einsortieren“.** Der Schalter ist in den Einstellungen und im Upload-Feld. Mit eingeschaltetem Schalter öffnet sich der Dialog nach jedem Upload. Mit ausgeschaltetem Schalter zeigt das Upload-Feld die Schaltfläche „In Ordner einsortieren…“.
+  - **Der Dialog merkt sich das Muster.** „Umbenennen / organisieren“ beginnt mit dem Muster und dem Zielordner der letzten Verwendung. Die Einstellungen haben das neue Feld „Muster für Ordner und Dateinamen“, um das Muster vorab festzulegen.
+  - **Große Dateien funktionieren sofort.** Der Server liest eine Datei über 20 MB in einer Hintergrundaufgabe ein. „Umbenennen / organisieren“ liest eine solche Datei jetzt selbst ein, damit ein neuer Upload nicht „Book not found“ zeigt.
+  - API: `GET` und `PUT /api/v1/settings` haben das neue Feld `organize` (`pattern`, `targetFolder`, `afterUpload`).
+  - Die neuen Texte sind in alle 12 Sprachen übersetzt.
+
 ### Behoben
 - **Aufgaben warten auf Servern ohne PHP-FPM nicht mehr ohne Ende** ([#85](https://github.com/SomeCatCode/nextcloud_ebook_reader/issues/85)). Speichern im Editor, Konvertieren und „Metadaten in die Datei schreiben“ laufen als Aufgabe. Auf einem Server ohne PHP-FPM (zum Beispiel Apache mit `mod_php`, das Docker-Image `nextcloud:apache`) wartete jede Aufgabe auf eine Hintergrundaufgabe von Nextcloud. Wenn die Hintergrundaufgaben nicht liefen, startete die Aufgabe nie. Das Banner „1 Aufgabe läuft auf dem Server…“ blieb in der Bibliothek stehen.
   - **Kleine Aufgaben laufen sofort.** Auf einem Server ohne PHP-FPM läuft eine Aufgabe für eine Datei bis 20 MB jetzt in der Anfrage. Eine Sammelbearbeitung mit höchstens 50 Büchern läuft ebenfalls in der Anfrage. Nur größere Aufgaben warten auf die Hintergrundaufgabe. Der neue App-Konfigurationsschlüssel `sync_task_max_mb` ändert die Grenze (`0` = alle Aufgaben warten auf die Hintergrundaufgabe).

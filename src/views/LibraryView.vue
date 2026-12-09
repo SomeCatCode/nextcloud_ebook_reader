@@ -347,7 +347,7 @@
 
 			<FilterBar />
 
-			<UploadPanel />
+			<UploadPanel @organize="organizeUploaded" />
 
 			<ActiveTasksBanner :key="tasksBannerKey" @finished="onTasksFinished" />
 
@@ -491,7 +491,8 @@
 	<OrganizeDialog
 		v-if="organizeIds.length"
 		:fileIds="organizeIds"
-		@close="organizeIds = []"
+		:uploaded="organizeIsUpload"
+		@close="closeOrganize"
 		@done="store.setSelectMode(false)" />
 	<SharingOverview v-if="showOverview" @close="showOverview = false" />
 	<ShareDialog v-if="sharingSeries" :target="sharingSeries" @close="sharingSeries = null" />
@@ -591,6 +592,7 @@ import { takePendingDetails } from '../services/suggestions.ts'
 import { ALLOWED_EXTENSIONS } from '../services/upload.ts'
 import { useFoldersStore } from '../stores/folders.ts'
 import { queryToState, useLibraryStore } from '../stores/library.ts'
+import { useSettingsStore } from '../stores/settings.ts'
 import { useShelvesStore } from '../stores/shelves.ts'
 import { useUploadStore } from '../stores/upload.ts'
 
@@ -603,6 +605,7 @@ const store = useLibraryStore()
 const shelves = useShelvesStore()
 const foldersStore = useFoldersStore()
 const uploadStore = useUploadStore()
+const settingsStore = useSettingsStore()
 
 const route = useRoute()
 const router = useRouter()
@@ -619,6 +622,8 @@ const optimizable = computed(() => splitOptimizable(store.books, store.selectedI
 /** Books in the "add to shelf" dialog; empty = closed */
 const shelfIds = ref<number[]>([])
 const organizeIds = ref<number[]>([])
+/** the organise dialog shows books that were uploaded a moment ago */
+const organizeIsUpload = ref(false)
 /** Books in the delete confirmation dialog; empty = closed */
 const deleteList = ref<Book[]>([])
 
@@ -923,6 +928,31 @@ async function startUpload(files: File[]): Promise<void> {
 	if (res.failed > 0) {
 		showError(n('ebookreader', '%n upload failed', '%n uploads failed', res.failed))
 	}
+	// setting "sort new books into folders after the upload": the dialog shows the preview, the user applies it
+	if (settingsStore.organize.afterUpload && res.fileIds.length > 0 && organizeIds.value.length === 0) {
+		organizeUploaded(res.fileIds)
+	}
+}
+
+/**
+ * Opens "Rename / organise" for books that were uploaded a moment ago.
+ *
+ * @param fileIds
+ */
+function organizeUploaded(fileIds: number[]): void {
+	if (fileIds.length === 0) {
+		return
+	}
+	organizeIsUpload.value = true
+	organizeIds.value = [...fileIds]
+}
+
+/**
+ *
+ */
+function closeOrganize(): void {
+	organizeIds.value = []
+	organizeIsUpload.value = false
 }
 
 /** Background tasks finished (edit/convert): the library content changed. */

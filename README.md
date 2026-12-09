@@ -253,6 +253,7 @@ sudo -u www-data php occ ebookreader:scan <user> --force --format=cbr
 - Replace the cover (upload, or use a page)
 - Remove chapters or pages and reorder them with drag and drop, edit the table of contents
 - Rename and sort into folders by pattern, e.g. `{author}/{series}/{series_index} - {title}`, with a preview before the change. `{series_index}` is zero-padded to the width of the highest volume number of the series (01 … 10, 001 … 120), `{series_index:raw}` is not
+- The dialog remembers the pattern and the target folder of the last use. After an upload in the app, the dialog can open for the new books: turn on "Sort new books into folders after the upload" in the settings or in the upload panel. The preview shows where each book goes before the books move
 - Convert between CBZ, CB7, CBT and fixed-layout EPUB, with the pros and cons of each format explained (CBR cannot be a target: writing RAR requires proprietary software)
 - Optional, lossy image optimization for comics: downscale pages to a height of 2560 or 1920 px and, if you want, convert PNG pages to JPEG, with a size estimate before the start and a bulk mode for several selected comics. The files become smaller, so downloads and offline use become faster. The downscale cannot be undone; the original goes to the trash if you select that option.
 - Save or "Save as copy"; long operations continue on the server with a progress indicator

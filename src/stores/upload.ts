@@ -20,6 +20,8 @@ export interface UploadItem {
 	progress: number
 	status: UploadItemStatus
 	error: string | null
+	/** file id of the uploaded book, 0 until the upload is done (or if the server reported none) */
+	fileId: number
 }
 
 export interface UploadSummary {
@@ -30,6 +32,8 @@ export interface UploadSummary {
 	renamed: number
 	/** a successfully uploaded file is large: the server indexes it with a delay */
 	large: boolean
+	/** file ids of the books uploaded by this call */
+	fileIds: number[]
 }
 
 const PROGRESS_POLL_MS = 250
@@ -45,6 +49,8 @@ export const useUploadStore = defineStore('upload', () => {
 	const settings = useSettingsStore()
 	const folder = computed(() => folderOverride.value ?? settings.settings.libraryFolders[0] ?? '/Books')
 	const totalSize = computed(() => items.value.reduce((s, i) => s + i.size, 0))
+	/** file ids of the uploaded books in the panel, for "Rename / organise" */
+	const uploadedIds = computed(() => items.value.filter((i) => i.status === 'done' && i.fileId > 0).map((i) => i.fileId))
 	const totalProgress = computed(() => {
 		if (totalSize.value === 0) {
 			return 0
@@ -66,7 +72,7 @@ export const useUploadStore = defineStore('upload', () => {
 	 */
 	async function start(files: File[]): Promise<UploadSummary> {
 		const { accepted, rejected } = uploadApi.partitionFiles(files)
-		const summary: UploadSummary = { uploaded: 0, failed: 0, cancelled: 0, rejected: rejected.map((f) => f.name), renamed: 0, large: false }
+		const summary: UploadSummary = { uploaded: 0, failed: 0, cancelled: 0, rejected: rejected.map((f) => f.name), renamed: 0, large: false, fileIds: [] }
 		if (accepted.length === 0) {
 			return summary
 		}
@@ -91,6 +97,7 @@ export const useUploadStore = defineStore('upload', () => {
 					progress: 0,
 					status: 'uploading',
 					error: null,
+					fileId: 0,
 				}
 				if (item.name !== file.name) {
 					summary.renamed++
@@ -110,10 +117,15 @@ export const useUploadStore = defineStore('upload', () => {
 					}
 				}, PROGRESS_POLL_MS)
 				try {
-					await run.done
+					// the header of the upload answer names the new file; a PROPFIND asks for it otherwise
+					const fileId = (await run.done) || (await uploadApi.fileIdOf(target, item.name))
 					live(item.id).progress = 1
 					live(item.id).status = 'done'
+					live(item.id).fileId = fileId
 					summary.uploaded++
+					if (fileId > 0) {
+						summary.fileIds.push(fileId)
+					}
 					if (file.size >= uploadApi.LARGE_FILE_BYTES) {
 						summary.large = true
 					}
@@ -178,5 +190,5 @@ export const useUploadStore = defineStore('upload', () => {
 		}
 	}
 
-	return { items, running, folder, totalProgress, setFolder, start, cancel, cancelAll, dismiss }
+	return { items, running, folder, totalProgress, uploadedIds, setFolder, start, cancel, cancelAll, dismiss }
 })

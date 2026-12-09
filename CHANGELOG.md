@@ -7,6 +7,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ## [Unreleased]
 
+### Added
+- **Sort uploaded books into folders** ([#86](https://github.com/SomeCatCode/nextcloud_ebook_reader/issues/86)). After an upload in the app, "Rename / organise" can open for the new books. The dialog shows where each book goes. The books move only after "Apply".
+  - **New switch "Sort new books into folders after the upload".** The switch is in the settings and in the upload panel. With the switch on, the dialog opens after each upload. With the switch off, the upload panel shows the button "Sort into folders…".
+  - **The dialog remembers the pattern.** "Rename / organise" starts with the pattern and the target folder of the last use. The settings have the new field "Pattern for folders and file names" to set the pattern in advance.
+  - **Large files work at once.** The server indexes a file over 20 MB in a background job. "Rename / organise" now indexes such a file itself, so that a new upload does not show "Book not found".
+  - API: `GET` and `PUT /api/v1/settings` have the new field `organize` (`pattern`, `targetFolder`, `afterUpload`).
+  - The new texts are translated into all 12 languages.
+
 ### Fixed
 - **Tasks no longer wait without end on servers without PHP-FPM** ([#85](https://github.com/SomeCatCode/nextcloud_ebook_reader/issues/85)). A save in the editor, a conversion and "write metadata into the file" run as a task. On a server without PHP-FPM (for example Apache with `mod_php`, the Docker image `nextcloud:apache`) each task waited for a background job of Nextcloud. If the background jobs did not run, the task never started. The banner "1 task running on the server…" stayed in the library.
   - **Small tasks run at once.** On a server without PHP-FPM, a task for a file up to 20 MB now runs inside the request. A bulk edit with at most 50 books also runs inside the request. Only larger tasks wait for the background job. The new app config key `sync_task_max_mb` changes the limit (`0` = all tasks wait for the background job).

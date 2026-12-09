@@ -87,6 +87,40 @@ class SettingsControllerTest extends TestCase {
 		$this->controller->put(null, null, null, null);
 	}
 
+	public function testOrganizeIsNormalisedAndOnlySentKeysAreStored(): void {
+		$this->request->method('getParams')->willReturn(['organize' => []]);
+		$this->settings->expects($this->once())->method('set')
+			->with('u', ['organize' => ['pattern' => '{author}/{title}', 'targetFolder' => '/Books/Sorted']])
+			->willReturn([]);
+		$this->controller->put(null, null, null, null, null, null, null, ['pattern' => ' {author}/{title} ', 'targetFolder' => 'Books\\Sorted/']);
+	}
+
+	public function testOrganizeSwitchAloneIsStored(): void {
+		$this->request->method('getParams')->willReturn(['organize' => []]);
+		$this->settings->expects($this->once())->method('set')->with('u', ['organize' => ['afterUpload' => true]])->willReturn([]);
+		$this->controller->put(null, null, null, null, null, null, null, ['afterUpload' => true]);
+	}
+
+	#[DataProvider('badOrganizeProvider')]
+	public function testInvalidOrganizeRejected(?array $organize): void {
+		$this->request->method('getParams')->willReturn(['organize' => []]);
+		$this->settings->expects($this->never())->method('set');
+		$this->expectException(OCSBadRequestException::class);
+		$this->controller->put(null, null, null, null, null, null, null, $organize);
+	}
+
+	public static function badOrganizeProvider(): array {
+		return [
+			'null' => [null],
+			'list' => [['{title}']],
+			'pattern not string' => [['pattern' => 5]],
+			'pattern too long' => [['pattern' => str_repeat('a', 501)]],
+			'folder traversal' => [['targetFolder' => '/Books/../etc']],
+			'folder not string' => [['targetFolder' => ['x']]],
+			'switch not bool' => [['afterUpload' => 'yes']],
+		];
+	}
+
 	public function testInvalidGenreEntryRejected(): void {
 		$this->request->method('getParams')->willReturn(['genreList' => []]);
 		$this->expectException(OCSBadRequestException::class);

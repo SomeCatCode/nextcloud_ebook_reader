@@ -53,6 +53,10 @@ class SettingsService {
 	];
 	private const MAX_FONT_FAMILY = 200;
 
+	/** Longest pattern of "Rename / organise" that is remembered (the same limit as OrganizeService::MAX_PATTERN_LENGTH). */
+	public const MAX_ORGANIZE_PATTERN = 500;
+	private const MAX_ORGANIZE_FOLDER = 4000;
+
 	/** When writes into the book file happen (only relevant for the targets "file" and "both"). "never" is the legacy value of metadataTarget "library". */
 	public const METADATA_WRITE_MODES = ['background', 'immediate'];
 	public const DEFAULT_METADATA_WRITE_MODE = 'background';
@@ -84,7 +88,7 @@ class SettingsService {
 		return is_string($location) && in_array($location, self::SIDECAR_LOCATIONS, true) ? $location : self::DEFAULT_SIDECAR_LOCATION;
 	}
 
-	/** @return array{libraryFolders: list<string>, reader: array<string, mixed>, filenamePattern: string, genreList: list<string>|null, metadataWriteMode: string, metadataTarget: string, sidecarLocation: string} */
+	/** @return array{libraryFolders: list<string>, reader: array<string, mixed>, filenamePattern: string, genreList: list<string>|null, metadataWriteMode: string, metadataTarget: string, sidecarLocation: string, organize: array{pattern: string, targetFolder: string, afterUpload: bool}} */
 	public function get(string $userId): array {
 		$stored = $this->stored($userId);
 		$settings = $this->normalise($stored, true);
@@ -183,6 +187,10 @@ class SettingsService {
 		if (array_key_exists('sidecarLocation', $settings)) {
 			$merged['sidecarLocation'] = $settings['sidecarLocation'];
 		}
+		if (array_key_exists('organize', $settings) && is_array($settings['organize'])) {
+			// partial update: a key that is absent keeps its stored value
+			$merged['organize'] = array_merge($current['organize'], $settings['organize']);
+		}
 		$clean = $this->normalise($merged, false);
 		if (!array_key_exists('libraryFolders', $settings) && !$this->hasOwnFolderList($this->stored($userId))) {
 			// The account never chose its folders: keep it that way, so that the default folder counts as soon as it
@@ -200,7 +208,7 @@ class SettingsService {
 	/**
 	 * @param array<string, mixed> $in
 	 * @param bool $resolveGenres if true a missing genreList is replaced by the default list
-	 * @return array{libraryFolders: list<string>, reader: array<string, mixed>, filenamePattern: string, genreList: list<string>|null, metadataWriteMode: string, metadataTarget: string, sidecarLocation: string}
+	 * @return array{libraryFolders: list<string>, reader: array<string, mixed>, filenamePattern: string, genreList: list<string>|null, metadataWriteMode: string, metadataTarget: string, sidecarLocation: string, organize: array{pattern: string, targetFolder: string, afterUpload: bool}}
 	 */
 	private function normalise(array $in, bool $resolveGenres): array {
 		$folders = [];
@@ -262,6 +270,33 @@ class SettingsService {
 			'metadataWriteMode' => $mode,
 			'metadataTarget' => $target,
 			'sidecarLocation' => $location,
+			'organize' => $this->normaliseOrganize($in['organize'] ?? null),
+		];
+	}
+
+	/**
+	 * What "Rename / organise" remembers: the last pattern and target folder the user applied (empty = none yet,
+	 * the dialog shows its defaults) and whether the dialog opens after an upload.
+	 *
+	 * @return array{pattern: string, targetFolder: string, afterUpload: bool}
+	 */
+	private function normaliseOrganize(mixed $in): array {
+		$in = is_array($in) ? $in : [];
+		$pattern = is_string($in['pattern'] ?? null) ? trim($in['pattern']) : '';
+		if (strlen($pattern) > self::MAX_ORGANIZE_PATTERN) {
+			$pattern = '';
+		}
+		$folder = is_string($in['targetFolder'] ?? null) ? trim(str_replace('\\', '/', $in['targetFolder'])) : '';
+		if ($folder !== '') {
+			$folder = '/' . trim($folder, '/');
+		}
+		if (strlen($folder) > self::MAX_ORGANIZE_FOLDER) {
+			$folder = '';
+		}
+		return [
+			'pattern' => $pattern,
+			'targetFolder' => $folder,
+			'afterUpload' => ($in['afterUpload'] ?? false) === true,
 		];
 	}
 

@@ -55,6 +55,21 @@
 			</section>
 
 			<section>
+				<h3>{{ t('ebookreader', 'Sorting uploads into folders') }}</h3>
+				<p class="hint">
+					{{ t('ebookreader', 'After an upload, “Rename / organise” can open for the new books. The dialog shows where each book goes before it moves the books.') }}
+				</p>
+				<NcCheckboxRadioSwitch v-model="organizeAfterUpload" type="switch">
+					{{ t('ebookreader', 'Sort new books into folders after the upload') }}
+				</NcCheckboxRadioSwitch>
+				<NcTextField
+					v-model="organizePattern"
+					:label="t('ebookreader', 'Pattern for folders and file names')"
+					placeholder="{author}/{title}"
+					:helperText="t('ebookreader', 'A “/” creates subfolders. Example: {author}/{series}/{series_index} - {title}. “Rename / organise” starts with this pattern and remembers the pattern you used last.')" />
+			</section>
+
+			<section>
 				<h3>{{ t('ebookreader', 'Where to store metadata changes') }}</h3>
 				<p class="hint">
 					{{ t('ebookreader', 'Applies when you change e.g. tags or the title of a book.') }}
@@ -198,6 +213,8 @@ const folders = ref<string[]>([...initial.libraryFolders])
 /** Library folders that do not exist (deleted or renamed in Files): the server rejects them on save */
 const missing = ref(new Set<string>(initial.missingFolders ?? []))
 const pattern = ref(initial.filenamePattern)
+const organizePattern = ref(settingsStore.organize.pattern)
+const organizeAfterUpload = ref(settingsStore.organize.afterUpload)
 const target = ref<MetadataTarget>(resolveTarget(initial.metadataTarget, initial.metadataWriteMode))
 const writeMode = ref<MetadataWriteMode>(resolveWriteMode(initial.metadataWriteMode))
 const usesBookFile = computed(() => writesBookFile(target.value))
@@ -349,6 +366,7 @@ async function save(): Promise<void> {
 		await settingsStore.save({
 			...(foldersChanged ? { libraryFolders: folders.value } : {}),
 			filenamePattern: pattern.value.trim() || '{author} - {title}',
+			organize: { pattern: organizePattern.value.trim(), afterUpload: organizeAfterUpload.value },
 			genreList: genres.length ? genres : null,
 			metadataTarget: target.value,
 			metadataWriteMode: writeMode.value,
