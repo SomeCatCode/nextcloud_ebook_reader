@@ -22,6 +22,10 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
   - **Hinweis nach 2 Minuten.** Wenn eine Aufgabe länger als 2 Minuten wartet, erklärt das Banner, dass die Hintergrundaufgaben von Nextcloud die Aufgabe starten und dass der Administrator die Hintergrundaufgaben (Cron) prüfen muss.
   - **Schritt-Texte in allen 12 Sprachen.** Die Fortschrittsanzeige zeigte den Schritt einer Aufgabe nur auf Englisch (zum Beispiel „Waiting for background job“, „Writing page 3 of 40“). Die Oberfläche übersetzt diese Texte jetzt.
   - API: `DELETE /api/v1/tasks/{taskId}` bricht eine wartende Aufgabe ab. `GET /api/v1/tasks` liefert das neue Feld `now` (Serverzeit in Millisekunden).
+- **Editor: das Feld „Beschreibung“ nutzt die volle Breite.** Der Text im Feld war nur 130 px breit, und das Feld zeigte einen zweiten Rahmen im Rahmen. Ein Stil des Nextcloud-Kerns für editierbare Elemente verursachte beides. Die App setzt jetzt Breite, Außenabstand und Rahmen des Feldes selbst.
+- **Editor: klarere Seitenkacheln im Tab „Seiten“.** Das Auswahlfeld und die Schaltfläche „Als Cover verwenden“ standen nebeneinander und nicht auf einer Linie. Das Auswahlfeld wirkte wie ein Schalter für das Cover. Das Auswahlfeld und die Seitenzahl stehen jetzt in einer eigenen Zeile über dem Vorschaubild. „Als Cover verwenden“ ist eine kleine Schaltfläche mit Rahmen unter dem Vorschaubild, mit kleinerem Text. Die Kachel der Cover-Seite zeigt die Marke „Cover“ in der Akzentfarbe. Die Kacheln sind etwas breiter, damit der Text der Schaltfläche passt.
+- **Bibliothek: das Aufgaben-Banner nutzt die volle Breite.** Der Fortschrittsbalken und die Schaltfläche „Abbrechen“ nutzten nur einen Teil des Banners.
+- **Editor: kein waagerechter Rollbalken im Dialog „Wird gespeichert…“.** Die Fortschrittsanzeige war breiter als der Dialog.
 
 ### Sicherheit
 - **`cross-spawn` 7.1.2.** Die Version behebt eine Lücke beim Starten von Batch-Dateien unter Windows. Das Paket läuft nur beim Linten (`eslint`) und ist nicht im ausgelieferten Paket.

@@ -22,6 +22,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
   - **Hint after 2 minutes.** If a task waits for more than 2 minutes, the banner explains that the background jobs of Nextcloud start the task, and that the administrator must check the background jobs (cron).
   - **Step texts in all 12 languages.** The progress display showed the step of a task in English only (for example "Waiting for background job", "Writing page 3 of 40"). The interface now translates these texts.
   - API: `DELETE /api/v1/tasks/{taskId}` cancels a waiting task. `GET /api/v1/tasks` returns the new field `now` (server time in milliseconds).
+- **Editor: the field "Description" uses the full width.** The text in the field was only 130 px wide, and the field showed a second frame inside its frame. A style of the Nextcloud core for editable elements caused both. The app now sets the width, the margin and the frame of the field itself.
+- **Editor: clearer page tiles in the tab "Pages".** The selection box and the button "Use as cover" were side by side and not on one line. The selection box looked like a switch for the cover. The selection box and the page number are now one row above the thumbnail. "Use as cover" is a small button with a frame below the thumbnail, with smaller text. The tile of the cover page shows the label "Cover" in the accent colour. The tiles are a little wider, so the button text fits.
+- **Library: the task banner uses the full width.** The progress bar and the button "Cancel" used only a part of the banner.
+- **Editor: no horizontal scroll bar in the dialog "Saving…".** The progress display was wider than the dialog.
 
 ### Security
 - **`cross-spawn` 7.1.2.** The version fixes a vulnerability that occurs when batch files start on Windows. The package runs only during linting (`eslint`) and is not in the shipped package.
