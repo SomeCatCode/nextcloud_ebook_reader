@@ -27,7 +27,7 @@ import { planNavigation, toLocator } from './locator.ts'
 import { LongstripView } from './longstrip.ts'
 import { openBook } from './open-book.ts'
 import { hardenBook, SECTION_CSP } from './secure-sections.ts'
-import { buildCss } from './themes.ts'
+import { buildCss, themeBackground } from './themes.ts'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any
@@ -110,8 +110,7 @@ export function createReader(container: HTMLElement, options: ReaderOptions = {}
 	 *
 	 */
 	function getComputedBackground(): string {
-		const dark = theme === 'dark' || (theme === 'auto' && prefersDark())
-		return theme === 'sepia' ? '#f4ecd8' : (dark ? '#1c1c1e' : '#ffffff')
+		return themeBackground(theme, prefersDark())
 	}
 
 	/**
@@ -138,6 +137,11 @@ export function createReader(container: HTMLElement, options: ReaderOptions = {}
 		r.setAttribute('flow', layout.flow === 'scrolled' ? 'scrolled' : 'paginated')
 		r.setAttribute('max-column-count', String(layout.maxColumns ?? 2))
 		r.setAttribute('margin', `${layout.margin ?? 48}px`)
+		if (typeof layout.gap === 'number' && Number.isFinite(layout.gap)) {
+			r.setAttribute('gap', `${Math.max(0, Math.min(30, layout.gap))}%`)
+		} else {
+			r.removeAttribute('gap')
+		}
 		r.setAttribute('animated', '')
 	}
 
