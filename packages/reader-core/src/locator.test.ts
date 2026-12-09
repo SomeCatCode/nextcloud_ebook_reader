@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { describe, expect, it } from 'vitest'
-import { planNavigation, toLocator } from './locator.ts'
+import { atScrolledBookEdge, planNavigation, toLocator } from './locator.ts'
 import { injectCsp, sanitizeSvg, SECTION_CSP } from './secure-sections.ts'
 
 const ids = ['OEBPS/ch1.xhtml', 'OEBPS/ch2.xhtml', 'OEBPS/ch3.xhtml']
@@ -122,5 +122,40 @@ describe('sanitizeSvg', () => {
 
 	it('returns an empty svg for unparsable input', () => {
 		expect(sanitizeSvg('<svg><not closed')).toBe('<svg xmlns="http://www.w3.org/2000/svg"/>')
+	})
+})
+
+describe('atScrolledBookEdge', () => {
+	const sections = [{}, {}, { linear: 'no' }]
+	const middle = { scrolled: true, start: 300, end: 1100, viewSize: 2400 }
+	const top = { scrolled: true, start: 0, end: 800, viewSize: 2400 }
+	const bottom = { scrolled: true, start: 1600, end: 2399, viewSize: 2400 }
+
+	it('is false for paged text and without a renderer', () => {
+		expect(atScrolledBookEdge(null, sections, 1, 1)).toBe(false)
+		expect(atScrolledBookEdge({ ...bottom, scrolled: false }, sections, 1, 1)).toBe(false)
+		expect(atScrolledBookEdge({ scrolled: true }, sections, 1, 1)).toBe(false)
+	})
+
+	it('is false while the chapter has more text in the direction', () => {
+		expect(atScrolledBookEdge(middle, sections, 1, 1)).toBe(false)
+		expect(atScrolledBookEdge(middle, sections, 0, -1)).toBe(false)
+		expect(atScrolledBookEdge(top, sections, 1, 1)).toBe(false)
+		expect(atScrolledBookEdge(bottom, sections, 0, -1)).toBe(false)
+	})
+
+	it('is false when another chapter follows', () => {
+		expect(atScrolledBookEdge(bottom, sections, 0, 1)).toBe(false)
+		expect(atScrolledBookEdge(top, sections, 1, -1)).toBe(false)
+	})
+
+	it('is true at the end of the last and the start of the first chapter', () => {
+		// the section after index 1 is not part of the reading order
+		expect(atScrolledBookEdge(bottom, sections, 1, 1)).toBe(true)
+		expect(atScrolledBookEdge(top, sections, 0, -1)).toBe(true)
+		// a chapter shorter than the screen is at both edges
+		const short = { scrolled: true, start: 0, end: 500, viewSize: 500 }
+		expect(atScrolledBookEdge(short, [{}], 0, 1)).toBe(true)
+		expect(atScrolledBookEdge(short, [{}], 0, -1)).toBe(true)
 	})
 })

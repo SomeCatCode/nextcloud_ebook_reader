@@ -9,6 +9,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ### Fixed
 - **Reader: readable text on the dark theme and the sepia theme.** Some books set a fixed text colour, for example black. On the dark theme this text was black on a dark background. On the dark theme and the sepia theme the reader now replaces the text colours and the background colours of the book with the colours of the theme. Links keep the link colour of the theme. Images are not changed. The light theme still shows the colours of the book.
+- **Reader: error at the end of the book in scrolled mode.** In scrolled mode a page turn at the end of the last chapter showed an error. The same error occurred at the start of the first chapter. Now the reader stays at this position.
+- **Reader: 100 % at the end of the book.** The reader calculated the progress from the top of the screen. On the last page the progress stayed below 100 %. Now the progress is 100 % when the end of the book is on the screen.
 
 ### Changed
 - **Reader core: new options for the Android app.** `packages/reader-core` has the theme `black` (black background), the option `textColor` (text colour as `#rrggbb`) and the option `gap` (space at the left and right of the text in percent). The web reader does not offer these options yet.
