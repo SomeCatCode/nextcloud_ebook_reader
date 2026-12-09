@@ -27,11 +27,17 @@ use Psr\Log\LoggerInterface;
  * The controller validates the request synchronously, calls create() and answers 202. The task then runs
  *  - in the same PHP process after the response has been sent (scheduleInline(): shutdown function +
  *    fastcgi_finish_request()), or
+ *  - inside the request when PHP cannot finish the response first (mod_php) and the task is small, or
  *  - in RunTaskJob (always queued as a fallback).
  * Both call run(); the atomic queued -> running UPDATE makes sure only one of them executes the task.
  */
 class TaskService {
 	public const CONFIG_ASYNC_INLINE = 'async_inline';
+	/** Without fastcgi_finish_request(): tasks for files up to this size (MB) run inside the request */
+	public const CONFIG_SYNC_TASK_MAX_MB = 'sync_task_max_mb';
+	public const SYNC_TASK_MAX_MB_DEFAULT = 20;
+	/** Without fastcgi_finish_request(): bulk tasks up to this number of books run inside the request */
+	public const SYNC_BULK_MAX_BOOKS = 50;
 	/** Progress is written to the database at most this often (seconds) */
 	public const PROGRESS_INTERVAL = 1.0;
 	public const STEP_WAITING = 'Waiting for background job';
@@ -88,17 +94,48 @@ class TaskService {
 	}
 
 	/**
-	 * Runs the task in this process as soon as the HTTP response has been sent. Without fastcgi_finish_request()
-	 * (e.g. mod_php) the client would wait for the whole task, so nothing runs inline then and the task waits for
-	 * RunTaskJob.
+	 * Cancels a task that still waits for its run (status queued). A task that runs or has ended stays as it is.
 	 *
-	 * @return bool whether an inline run was scheduled
+	 * @return ?Task the cancelled task, null when the task does not wait any more
+	 * @throws DoesNotExistException also for tasks of other users (the caller answers 404)
+	 */
+	public function cancel(string $userId, int $taskId): ?Task {
+		$this->mapper->findByUserAndId($userId, $taskId);
+		if (!$this->mapper->cancelQueued($taskId, self::nowMs())) {
+			return null;
+		}
+		$this->jobList->remove(RunTaskJob::class, RunTaskJob::argument($taskId));
+		return $this->mapper->findByUserAndId($userId, $taskId);
+	}
+
+	/** Server time in milliseconds, the clock of createdAt and updatedAt. */
+	public function now(): int {
+		return self::nowMs();
+	}
+
+	/**
+	 * Runs the task in this process as soon as the HTTP response has been sent. Without fastcgi_finish_request()
+	 * (e.g. mod_php) the client waits for the whole task. A small task runs inside the request then; a large one
+	 * waits for RunTaskJob.
+	 *
+	 * @return bool whether the task runs (or ran) in this process
 	 */
 	public function scheduleInline(Task $task): bool {
 		$id = (int)$task->getId();
-		if (!$this->inlineEnabled() || !$this->canFinishRequest()) {
+		if (!$this->inlineEnabled()) {
 			$this->mapper->updateQueuedStep($id, self::STEP_WAITING, self::nowMs());
 			return false;
+		}
+		if (!$this->canFinishRequest()) {
+			if (!$this->isSmall($task)) {
+				$this->mapper->updateQueuedStep($id, self::STEP_WAITING, self::nowMs());
+				return false;
+			}
+			// the task must end even if the client gives up on the request
+			ignore_user_abort(true);
+			$this->run($id);
+			$this->jobList->remove(RunTaskJob::class, RunTaskJob::argument($id));
+			return true;
 		}
 		register_shutdown_function(function () use ($id): void {
 			try {
@@ -215,6 +252,25 @@ class TaskService {
 
 	protected function canFinishRequest(): bool {
 		return function_exists('fastcgi_finish_request');
+	}
+
+	/** Whether a client can wait for the task inside its request (servers without fastcgi_finish_request()). */
+	private function isSmall(Task $task): bool {
+		if ($task->getType() === Task::TYPE_BULK) {
+			$ids = $task->getRequestArray()['fileIds'] ?? null;
+			return is_array($ids) && count($ids) <= self::SYNC_BULK_MAX_BOOKS;
+		}
+		$limitMb = $this->appConfig->getValueInt(Application::APP_ID, self::CONFIG_SYNC_TASK_MAX_MB, self::SYNC_TASK_MAX_MB_DEFAULT);
+		if ($limitMb <= 0) {
+			return false;
+		}
+		try {
+			$size = $this->library->getFileForUser($task->getUserId(), $task->getFileId())->getSize();
+		} catch (\Throwable) {
+			// run() reports the missing file
+			return true;
+		}
+		return $size <= $limitMb * 1024 * 1024;
 	}
 
 	private function inlineEnabled(): bool {

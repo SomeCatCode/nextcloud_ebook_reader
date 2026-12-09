@@ -50,7 +50,9 @@ Index `ebr_tasks_user` on (`user_id`, `status`).
 - `POST /api/v1/books/{fileId}/convert` with query `async=1`: the same.
 - `GET /api/v1/tasks/{taskId}` returns `{id, fileId, type, status, progress, step, result, error, createdAt, updatedAt}`.
   - `result` for edit is `{book, warnings}`, for convert `{book, fileId, path}`.
-- `GET /api/v1/tasks?active=1` returns the running and queued tasks of the user, for a hint after a page reload.
+- `GET /api/v1/tasks?active=1` returns the running and queued tasks of the user, for a hint after a page reload. The answer also has `now` (since 1.0.4): the server time in ms, the clock of `createdAt` and `updatedAt`.
+- `DELETE /api/v1/tasks/{taskId}` (since 1.0.4) cancels a task that is still `queued`: the status becomes `failed`, `error` = "The task was cancelled.", `result` = `{code: 499, cancelled: true}`. 404 for an unknown task, 409 when the task runs already or has ended.
+- Without `fastcgi_finish_request()` (mod_php) a small task runs inside the request (since 1.0.4): a file up to `sync_task_max_mb` (IAppConfig, default 20), or a bulk task with at most 50 books. The 202 answer arrives when the task has ended. A larger task waits for `RunTaskJob`.
 - A conflict (etag) or a permission error discovered during the run → status `failed` with `error` = a short message, plus `result.code` = 409/403/413/422.
 
 Editors and the converter report progress via an optional callback `?callable(float $fraction, string $step)` in `write()` / `convert()` (signature extension; existing calls stay valid).

@@ -966,6 +966,7 @@
                     "metadataWriteMode",
                     "metadataTarget",
                     "sidecarLocation",
+                    "organize",
                     "missingFolders"
                 ],
                 "properties": {
@@ -999,6 +1000,25 @@
                     },
                     "sidecarLocation": {
                         "type": "string"
+                    },
+                    "organize": {
+                        "type": "object",
+                        "required": [
+                            "pattern",
+                            "targetFolder",
+                            "afterUpload"
+                        ],
+                        "properties": {
+                            "pattern": {
+                                "type": "string"
+                            },
+                            "targetFolder": {
+                                "type": "string"
+                            },
+                            "afterUpload": {
+                                "type": "boolean"
+                            }
+                        }
                     },
                     "missingFolders": {
                         "type": "array",
@@ -11135,6 +11155,23 @@
                                         "nullable": true,
                                         "default": null,
                                         "description": "Where sidecar files are stored: \"beside\" (default, hidden .<book>.opf next to the book) or \"meta\" (hidden .meta folder per directory); changing it moves the existing sidecars in the background"
+                                    },
+                                    "organize": {
+                                        "type": "object",
+                                        "nullable": true,
+                                        "default": null,
+                                        "description": "What \"Rename / organise\" remembers: the last pattern, the last target folder, and whether the dialog opens after an upload (partial update)",
+                                        "properties": {
+                                            "pattern": {
+                                                "type": "string"
+                                            },
+                                            "targetFolder": {
+                                                "type": "string"
+                                            },
+                                            "afterUpload": {
+                                                "type": "boolean"
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -14846,6 +14883,172 @@
                         }
                     }
                 }
+            },
+            "delete": {
+                "operationId": "task-cancel",
+                "summary": "Cancel a task that still waits for its run",
+                "tags": [
+                    "task"
+                ],
+                "security": [
+                    {
+                        "bearer_auth": []
+                    },
+                    {
+                        "basic_auth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "taskId",
+                        "in": "path",
+                        "description": "Task id returned by the save/convert call",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    },
+                    {
+                        "name": "OCS-APIRequest",
+                        "in": "header",
+                        "description": "Required to be true for the API request to pass",
+                        "required": true,
+                        "schema": {
+                            "type": "boolean",
+                            "default": true
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Task cancelled, the task has the status failed now",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "object"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No such task (or not yours)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "object"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "The task runs already or has ended",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "object"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Current user is not logged in",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         },
         "/ocs/v2.php/apps/ebookreader/api/v1/tasks": {
@@ -14886,7 +15089,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Tasks returned",
+                        "description": "Tasks returned; now is the server time in milliseconds (the clock of createdAt and updatedAt)",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -14908,7 +15111,8 @@
                                                 "data": {
                                                     "type": "object",
                                                     "required": [
-                                                        "tasks"
+                                                        "tasks",
+                                                        "now"
                                                     ],
                                                     "properties": {
                                                         "tasks": {
@@ -14919,6 +15123,10 @@
                                                                     "type": "object"
                                                                 }
                                                             }
+                                                        },
+                                                        "now": {
+                                                            "type": "integer",
+                                                            "format": "int64"
                                                         }
                                                     }
                                                 }

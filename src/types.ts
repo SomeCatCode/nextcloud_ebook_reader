@@ -325,6 +325,16 @@ export type MetadataTarget = 'sidecar' | 'file' | 'both' | 'library'
 /** Where sidecar files are stored: hidden file next to the book (default) or in a hidden ".meta" folder per directory */
 export type SidecarLocation = 'beside' | 'meta'
 
+/** What "Rename / organise" remembers for the next time */
+export interface OrganizeSettings {
+	/** the pattern the user applied last, "" = none yet */
+	pattern: string
+	/** the target folder the user applied last, "" = the first library folder */
+	targetFolder: string
+	/** open "Rename / organise" for the new books after an upload */
+	afterUpload: boolean
+}
+
 export interface Settings {
 	libraryFolders: string[]
 	/** Library folders that do not exist (any more); the server rejects them when the settings are saved (server 1.0.3+) */
@@ -339,7 +349,12 @@ export interface Settings {
 	metadataTarget: MetadataTarget
 	/** Where companion (sidecar) files are stored: next to the book or in a hidden ".meta" folder per directory (server 0.10+) */
 	sidecarLocation?: SidecarLocation
+	/** What "Rename / organise" remembers (absent on an older server) */
+	organize?: OrganizeSettings
 }
+
+/** A partial update of the settings; the server keeps the keys of `organize` that are not sent. */
+export type SettingsPatch = Partial<Omit<Settings, 'organize'>> & { organize?: Partial<OrganizeSettings> }
 
 export interface StructureCapabilities {
 	metadata: boolean
@@ -447,6 +462,8 @@ export interface TaskResult {
 	fileId?: number
 	path?: string
 	code?: number
+	/** the user cancelled the task while it waited for its start */
+	cancelled?: boolean
 	/** bulk: counters of the bulk metadata edit */
 	updated?: number
 	unchanged?: number

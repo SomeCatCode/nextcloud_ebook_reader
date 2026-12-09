@@ -11,7 +11,12 @@
 		closeOnClickOutside
 		@update:open="(open: boolean) => !open && $emit('close')">
 		<div class="organize">
-			<p>{{ n('ebookreader', '%n book selected', '%n books selected', fileIds.length) }}</p>
+			<p v-if="uploaded">
+				{{ n('ebookreader', '%n book uploaded', '%n books uploaded', fileIds.length) }}
+			</p>
+			<p v-else>
+				{{ n('ebookreader', '%n book selected', '%n books selected', fileIds.length) }}
+			</p>
 
 			<NcSelect
 				:modelValue="null"
@@ -101,7 +106,11 @@ import { organizeApply, organizePreview } from '../../services/api.ts'
 import { useLibraryStore } from '../../stores/library.ts'
 import { useSettingsStore } from '../../stores/settings.ts'
 
-const props = defineProps<{ fileIds: number[] }>()
+const props = defineProps<{
+	fileIds: number[]
+	/** the books were uploaded a moment ago (the dialog opened from the upload panel) */
+	uploaded?: boolean
+}>()
 const emit = defineEmits<{ close: [], done: [] }>()
 
 const PREVIEW_DEBOUNCE_MS = 400
@@ -130,8 +139,9 @@ const placeholders = [
 	'{format}',
 ]
 
-const pattern = ref(presets[1])
-const targetFolder = ref(settings.settings.libraryFolders[0] ?? '/Books')
+// the pattern and the target folder of the last use are remembered (settings "organize")
+const pattern = ref(settings.organize.pattern || presets[1])
+const targetFolder = ref(settings.organize.targetFolder || (settings.settings.libraryFolders[0] ?? '/Books'))
 const items = ref<OrganizeItem[]>([])
 const loading = ref(false)
 const applying = ref(false)
@@ -252,6 +262,21 @@ async function chooseFolder(): Promise<void> {
 }
 
 /**
+ * Remembers the pattern and the target folder for the next time. A failure only costs the convenience.
+ */
+async function remember(): Promise<void> {
+	const used = { pattern: pattern.value.trim(), targetFolder: targetFolder.value.trim() }
+	if (used.pattern === settings.organize.pattern && used.targetFolder === settings.organize.targetFolder) {
+		return
+	}
+	try {
+		await settings.save({ organize: used })
+	} catch {
+		// the books are organised; the dialog starts with the old pattern the next time
+	}
+}
+
+/**
  *
  */
 async function apply(): Promise<void> {
@@ -262,6 +287,7 @@ async function apply(): Promise<void> {
 			pattern: pattern.value,
 			targetFolder: targetFolder.value || undefined,
 		})
+		void remember()
 		if (res.failed > 0) {
 			showWarning(t('ebookreader', '{moved} moved, {failed} failed', { moved: res.moved, failed: res.failed }))
 			items.value = res.items

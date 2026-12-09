@@ -7,8 +7,32 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ## [Unreleased]
 
+## 1.0.4 – 2026-12-09
+
+### Added
+- **Sort uploaded books into folders** ([#86](https://github.com/SomeCatCode/nextcloud_ebook_reader/issues/86)). After an upload in the app, "Rename / organise" can open for the new books. The dialog shows where each book goes. The books move only after "Apply".
+  - **New switch "Sort new books into folders after the upload".** The switch is in the settings and in the upload panel. With the switch on, the dialog opens after each upload. With the switch off, the upload panel shows the button "Sort into folders…".
+  - **The dialog remembers the pattern.** "Rename / organise" starts with the pattern and the target folder of the last use. The settings have the new field "Pattern for folders and file names" to set the pattern in advance.
+  - **Large files work at once.** The server indexes a file over 20 MB in a background job. "Rename / organise" now indexes such a file itself, so that a new upload does not show "Book not found".
+  - API: `GET` and `PUT /api/v1/settings` have the new field `organize` (`pattern`, `targetFolder`, `afterUpload`).
+  - The new texts are translated into all 12 languages.
+
+### Fixed
+- **Tasks no longer wait without end on servers without PHP-FPM** ([#85](https://github.com/SomeCatCode/nextcloud_ebook_reader/issues/85)). A save in the editor, a conversion and "write metadata into the file" run as a task. On a server without PHP-FPM (for example Apache with `mod_php`, the Docker image `nextcloud:apache`) each task waited for a background job of Nextcloud. If the background jobs did not run, the task never started. The banner "1 task running on the server…" stayed in the library.
+  - **Small tasks run at once.** On a server without PHP-FPM, a task for a file up to 20 MB now runs inside the request. A bulk edit with at most 50 books also runs inside the request. Only larger tasks wait for the background job. The new app config key `sync_task_max_mb` changes the limit (`0` = all tasks wait for the background job).
+  - **"Cancel" in the banner.** The banner in the library shows the button "Cancel" for tasks that have not started. A task that runs already is not cancelled.
+  - **Hint after 2 minutes.** If a task waits for more than 2 minutes, the banner explains that the background jobs of Nextcloud start the task, and that the administrator must check the background jobs (cron).
+  - **Step texts in all 12 languages.** The progress display showed the step of a task in English only (for example "Waiting for background job", "Writing page 3 of 40"). The interface now translates these texts.
+  - API: `DELETE /api/v1/tasks/{taskId}` cancels a waiting task. `GET /api/v1/tasks` returns the new field `now` (server time in milliseconds).
+- **Editor: the field "Description" uses the full width.** The text in the field was only 130 px wide, and the field showed a second frame inside its frame. A style of the Nextcloud core for editable elements caused both. The app now sets the width, the margin and the frame of the field itself.
+- **Editor: clearer page tiles in the tab "Pages".** The selection box and the button "Use as cover" were side by side and not on one line. The selection box looked like a switch for the cover. The selection box and the page number are now one row above the thumbnail. "Use as cover" is a small button with a frame below the thumbnail, with smaller text. The tile of the cover page shows the label "Cover" in the accent colour. The tiles are a little wider, so the button text fits.
+- **Library: the task banner uses the full width.** The progress bar and the button "Cancel" used only a part of the banner.
+- **Editor: no horizontal scroll bar in the dialog "Saving…".** The progress display was wider than the dialog.
+
 ### Security
 - **`cross-spawn` 7.1.2.** The version fixes a vulnerability that occurs when batch files start on Windows. The package runs only during linting (`eslint`) and is not in the shipped package.
+- **`minimatch` 11.0.12 and `webdav` 5.12.0.** `minimatch` had several vulnerabilities in the handling of glob patterns (denial of service, wrong result of `minimatch.escape()`). The shipped package contains `minimatch` through `webdav` (folder picker). The app passes no glob patterns to `webdav`. `package.json` now sets `minimatch` to version 11.0.12 or newer for all packages (`overrides`).
+- **`ws` 8.23.1.** The package runs only during the tests (`jsdom`) and is not in the shipped package.
 
 ### Changed
 - **Changelog in English and German.** `CHANGELOG.md` is now in English. `CHANGELOG.de.md` is the German version. The entries from version 1.0.0 are available in both languages, older entries in German only. The Nextcloud App Store now shows the English text by default and the German text to German users. The GitHub release uses the English text. The app package contains both files.

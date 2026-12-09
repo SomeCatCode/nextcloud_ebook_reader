@@ -253,6 +253,7 @@ sudo -u www-data php occ ebookreader:scan <user> --force --format=cbr
 - Replace the cover (upload, or use a page)
 - Remove chapters or pages and reorder them with drag and drop, edit the table of contents
 - Rename and sort into folders by pattern, e.g. `{author}/{series}/{series_index} - {title}`, with a preview before the change. `{series_index}` is zero-padded to the width of the highest volume number of the series (01 … 10, 001 … 120), `{series_index:raw}` is not
+- The dialog remembers the pattern and the target folder of the last use. After an upload in the app, the dialog can open for the new books: turn on "Sort new books into folders after the upload" in the settings or in the upload panel. The preview shows where each book goes before the books move
 - Convert between CBZ, CB7, CBT and fixed-layout EPUB, with the pros and cons of each format explained (CBR cannot be a target: writing RAR requires proprietary software)
 - Optional, lossy image optimization for comics: downscale pages to a height of 2560 or 1920 px and, if you want, convert PNG pages to JPEG, with a size estimate before the start and a bulk mode for several selected comics. The files become smaller, so downloads and offline use become faster. The downscale cannot be undone; the original goes to the trash if you select that option.
 - Save or "Save as copy"; long operations continue on the server with a progress indicator
@@ -320,6 +321,7 @@ Note: these apps do not sync reading progress over OPDS. The reading progress in
 | `comic_cache_mb` | `2048` | cache of scaled comic pages in app data; the oldest pages are removed above this size |
 | `opds_enabled` | `true` | OPDS catalog allowed on this server (each user still enables it) |
 | `async_inline` | `true` | run saves and conversions right after the response in the same PHP process (PHP-FPM); `false` leaves them to the background job |
+| `sync_task_max_mb` | `20` | only for servers without PHP-FPM (for example Apache with `mod_php`): saves and conversions of files up to this size run inside the request; larger files wait for the background job; `0` leaves all of them to the background job |
 
 ```sh
 sudo -u www-data php occ config:app:set ebookreader archive_cache_mb --value=4096 --type=integer
@@ -328,11 +330,12 @@ sudo -u www-data php occ config:app:set ebookreader archive_cache_mb --value=409
 ### Large libraries and large files
 
 - **Cron:** Use system cron every 5 minutes (`*/5 * * * * php -f /var/www/nextcloud/cron.php`). Files over 20 MB are indexed in the background.
-- **Background tasks:** Editor saves, conversions and image optimization run as background tasks with progress. Under PHP-FPM a task starts right after the response. Under `mod_php` the next cron run starts the task, or a dedicated worker:
+- **Background tasks:** Editor saves, conversions and image optimization run as background tasks with progress. Under PHP-FPM a task starts right after the response. Under `mod_php` (for example the Docker image `nextcloud:apache`) a task for a file up to 20 MB runs inside the request (`sync_task_max_mb`). The next cron run starts a task for a larger file, or a dedicated worker:
   ```sh
   sudo -u www-data php occ background-job:worker -t 3600 'OCA\EbookReader\BackgroundJob\RunTaskJob'
   ```
   Set up the worker as a systemd service that restarts automatically. Make sure PHP-FPM's `request_terminate_timeout` does not cut long tasks short.
+  A task that waits for its start can be cancelled in the library. After 2 minutes the library shows a hint about the background jobs.
 - **External storage:** If books are on local, unencrypted storage, the app reads them directly. Otherwise the app copies each file version at most once into the archive cache (`archive_cache_mb`, in the temporary directory).
 
 ## Data layout

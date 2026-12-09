@@ -56,12 +56,38 @@ class TaskController extends AbstractOCSController {
 	}
 
 	/**
+	 * Cancel a task that still waits for its run
+	 *
+	 * @param int $taskId Task id returned by the save/convert call
+	 * @return DataResponse<Http::STATUS_OK|Http::STATUS_NOT_FOUND|Http::STATUS_CONFLICT, array<string, mixed>, array{}>
+	 *
+	 * 200: Task cancelled, the task has the status failed now
+	 * 404: No such task (or not yours)
+	 * 409: The task runs already or has ended
+	 */
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 60, period: 60)]
+	#[ApiRoute(verb: 'DELETE', url: '/api/v1/tasks/{taskId}', requirements: ['taskId' => '\d+'])]
+	public function cancel(int $taskId): DataResponse {
+		$userId = $this->uid();
+		try {
+			$task = $this->tasks->cancel($userId, $taskId);
+		} catch (DoesNotExistException) {
+			return new DataResponse(['message' => 'Not found'], Http::STATUS_NOT_FOUND);
+		}
+		if ($task === null) {
+			return new DataResponse(['message' => 'The task does not wait any more'], Http::STATUS_CONFLICT);
+		}
+		return new DataResponse($task->toApi());
+	}
+
+	/**
 	 * Tasks of the user, e.g. the running and queued ones for a hint after a page reload
 	 *
 	 * @param bool $active Only queued and running tasks (always the case; finished tasks are only available by id)
-	 * @return DataResponse<Http::STATUS_OK, array{tasks: list<array<string, mixed>>}, array{}>
+	 * @return DataResponse<Http::STATUS_OK, array{tasks: list<array<string, mixed>>, now: int}, array{}>
 	 *
-	 * 200: Tasks returned
+	 * 200: Tasks returned; now is the server time in milliseconds (the clock of createdAt and updatedAt)
 	 */
 	#[NoAdminRequired]
 	#[UserRateLimit(limit: 120, period: 60)]
@@ -69,6 +95,6 @@ class TaskController extends AbstractOCSController {
 	public function index(bool $active = true): DataResponse {
 		$userId = $this->uid();
 		$tasks = array_map(static fn ($t): array => $t->toApi(), $this->tasks->active($userId));
-		return new DataResponse(['tasks' => $tasks]);
+		return new DataResponse(['tasks' => $tasks, 'now' => $this->tasks->now()]);
 	}
 }

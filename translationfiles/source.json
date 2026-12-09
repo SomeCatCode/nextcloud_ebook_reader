@@ -104,6 +104,12 @@
 			]
 		},
 		{
+			"id": "A “/” creates subfolders. Example: {author}/{series}/{series_index} - {title}. “Rename / organise” starts with this pattern and remembers the pattern you used last.",
+			"files": [
+				"src/components/library/SettingsDialog.vue"
+			]
+		},
+		{
 			"id": "A “/” creates subfolders. The file extension is added automatically.",
 			"files": [
 				"src/components/organize/OrganizeDialog.vue"
@@ -237,6 +243,12 @@
 			"id": "Adding it to the library",
 			"files": [
 				"src/components/convert/ConvertDialog.vue"
+			]
+		},
+		{
+			"id": "After an upload, “Rename / organise” can open for the new books. The dialog shows where each book goes before it moves the books.",
+			"files": [
+				"src/components/library/SettingsDialog.vue"
 			]
 		},
 		{
@@ -402,6 +414,12 @@
 			]
 		},
 		{
+			"id": "Book {done} of {total}…",
+			"files": [
+				"src/services/taskSteps.ts"
+			]
+		},
+		{
 			"id": "Book {id}",
 			"files": [
 				"src/components/library/BulkEditDialog.vue"
@@ -549,6 +567,7 @@
 		{
 			"id": "Cancel",
 			"files": [
+				"src/components/common/ActiveTasksBanner.vue",
 				"src/components/common/LargeDownloadDialog.vue",
 				"src/components/convert/OptimizeBooksDialog.vue",
 				"src/components/editor/RenameDialog.vue",
@@ -924,6 +943,12 @@
 			]
 		},
 		{
+			"id": "Copying the file…",
+			"files": [
+				"src/services/taskSteps.ts"
+			]
+		},
+		{
 			"id": "Could not add the books to the shelf",
 			"files": [
 				"src/components/library/AddToShelfDialog.vue"
@@ -1066,7 +1091,8 @@
 		{
 			"id": "Could not save the settings",
 			"files": [
-				"src/components/library/SettingsDialog.vue"
+				"src/components/library/SettingsDialog.vue",
+				"src/components/library/UploadPanel.vue"
 			]
 		},
 		{
@@ -1280,7 +1306,8 @@
 		{
 			"id": "Done",
 			"files": [
-				"src/components/library/UploadPanel.vue"
+				"src/components/library/UploadPanel.vue",
+				"src/services/taskSteps.ts"
 			]
 		},
 		{
@@ -1485,6 +1512,12 @@
 			]
 		},
 		{
+			"id": "Extracting page {done} of {total}…",
+			"files": [
+				"src/services/taskSteps.ts"
+			]
+		},
+		{
 			"id": "Failed",
 			"files": [
 				"src/components/library/UploadPanel.vue",
@@ -1549,6 +1582,12 @@
 			"id": "Filter",
 			"files": [
 				"src/views/LibraryView.vue"
+			]
+		},
+		{
+			"id": "Finalizing the archive…",
+			"files": [
+				"src/services/taskSteps.ts"
 			]
 		},
 		{
@@ -1863,6 +1902,12 @@
 			"id": "Indent",
 			"files": [
 				"src/components/editor/TocBranch.vue"
+			]
+		},
+		{
+			"id": "Indexing the new file…",
+			"files": [
+				"src/services/taskSteps.ts"
 			]
 		},
 		{
@@ -2542,6 +2587,12 @@
 			]
 		},
 		{
+			"id": "Optimizing page {done} of {total}…",
+			"files": [
+				"src/services/taskSteps.ts"
+			]
+		},
+		{
 			"id": "Optimizing the images of “{title}”",
 			"files": [
 				"src/components/convert/ConvertDialog.vue"
@@ -2587,6 +2638,12 @@
 			"id": "Overwrite",
 			"files": [
 				"src/views/EditorView.vue"
+			]
+		},
+		{
+			"id": "Packing the new file…",
+			"files": [
+				"src/services/taskSteps.ts"
 			]
 		},
 		{
@@ -2657,6 +2714,12 @@
 			]
 		},
 		{
+			"id": "Pattern for folders and file names",
+			"files": [
+				"src/components/library/SettingsDialog.vue"
+			]
+		},
+		{
 			"id": "Pink",
 			"files": [
 				"src/components/reader/AnnotationPopup.vue"
@@ -2684,6 +2747,12 @@
 			"id": "Poor support in devices and apps",
 			"files": [
 				"src/convert/formats.ts"
+			]
+		},
+		{
+			"id": "Preparing…",
+			"files": [
+				"src/services/taskSteps.ts"
 			]
 		},
 		{
@@ -2818,6 +2887,12 @@
 			"id": "Reading status",
 			"files": [
 				"src/components/library/BookLibraryFields.vue"
+			]
+		},
+		{
+			"id": "Reading the document…",
+			"files": [
+				"src/services/taskSteps.ts"
 			]
 		},
 		{
@@ -3080,6 +3155,18 @@
 			"id": "Saving failed: {message}",
 			"files": [
 				"src/views/EditorView.vue"
+			]
+		},
+		{
+			"id": "Saving the file…",
+			"files": [
+				"src/services/taskSteps.ts"
+			]
+		},
+		{
+			"id": "Saving the new file…",
+			"files": [
+				"src/services/taskSteps.ts"
 			]
 		},
 		{
@@ -3520,6 +3607,25 @@
 			]
 		},
 		{
+			"id": "Sort into folders…",
+			"files": [
+				"src/components/library/UploadPanel.vue"
+			]
+		},
+		{
+			"id": "Sort new books into folders after the upload",
+			"files": [
+				"src/components/library/SettingsDialog.vue",
+				"src/components/library/UploadPanel.vue"
+			]
+		},
+		{
+			"id": "Sorting uploads into folders",
+			"files": [
+				"src/components/library/SettingsDialog.vue"
+			]
+		},
+		{
 			"id": "Start at",
 			"files": [
 				"src/components/library/BulkEditDialog.vue"
@@ -3867,6 +3973,18 @@
 			]
 		},
 		{
+			"id": "The task could not be cancelled.",
+			"files": [
+				"src/components/common/ActiveTasksBanner.vue"
+			]
+		},
+		{
+			"id": "The task has waited for more than 2 minutes. The background jobs of Nextcloud start the task. If the task does not start, ask your administrator to check the background jobs (cron), or cancel the task.",
+			"files": [
+				"src/components/common/ActiveTasksBanner.vue"
+			]
+		},
+		{
 			"id": "The task keeps running on the server if you close this page.",
 			"files": [
 				"src/components/library/BulkEditDialog.vue"
@@ -3876,6 +3994,12 @@
 			"id": "The task keeps running on the server, even if you leave this page.",
 			"files": [
 				"src/views/EditorView.vue"
+			]
+		},
+		{
+			"id": "The task was cancelled.",
+			"files": [
+				"src/services/tasks.ts"
 			]
 		},
 		{
@@ -4163,6 +4287,12 @@
 			]
 		},
 		{
+			"id": "Verifying the file…",
+			"files": [
+				"src/services/taskSteps.ts"
+			]
+		},
+		{
 			"id": "Very common in old collections, so most comic readers can open it",
 			"files": [
 				"src/convert/formats.ts"
@@ -4193,9 +4323,16 @@
 			]
 		},
 		{
+			"id": "Waiting for a background job of Nextcloud…",
+			"files": [
+				"src/services/taskSteps.ts"
+			]
+		},
+		{
 			"id": "Waiting for the server…",
 			"files": [
-				"src/components/common/TaskProgress.vue"
+				"src/components/common/TaskProgress.vue",
+				"src/services/taskSteps.ts"
 			]
 		},
 		{
@@ -4307,9 +4444,27 @@
 			]
 		},
 		{
+			"id": "Writing entry {done} of {total}…",
+			"files": [
+				"src/services/taskSteps.ts"
+			]
+		},
+		{
 			"id": "Writing metadata into the book file",
 			"files": [
 				"src/components/library/SettingsDialog.vue"
+			]
+		},
+		{
+			"id": "Writing page {done} of {total}…",
+			"files": [
+				"src/services/taskSteps.ts"
+			]
+		},
+		{
+			"id": "Writing the document…",
+			"files": [
+				"src/services/taskSteps.ts"
 			]
 		},
 		{
@@ -4496,6 +4651,7 @@
 			"singular": "%n book uploaded",
 			"plural": "%n books uploaded",
 			"files": [
+				"src/components/organize/OrganizeDialog.vue",
 				"src/views/LibraryView.vue"
 			]
 		},

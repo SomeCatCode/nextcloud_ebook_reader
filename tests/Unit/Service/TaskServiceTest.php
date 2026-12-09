@@ -44,20 +44,35 @@ class TaskServiceTest extends TestCase {
 	private IAppConfig&MockObject $appConfig;
 	private TaskService $service;
 	private bool $inline = true;
+	private int $fileSize = 1024;
+	private int $syncMaxMb = TaskService::SYNC_TASK_MAX_MB_DEFAULT;
 
 	protected function setUp(): void {
 		$this->mapper = $this->createMock(TaskMapper::class);
 		$this->editor = $this->createMock(EditorService::class);
 		$this->convert = $this->createMock(ConvertService::class);
 		$this->library = $this->createMock(LibraryService::class);
-		$this->library->method('getFileForUser')->willReturn($this->createMock(File::class));
+		$file = $this->createMock(File::class);
+		$file->method('getSize')->willReturnCallback(fn (): int => $this->fileSize);
+		$this->library->method('getFileForUser')->willReturn($file);
 		$this->library->method('canReadContent')->willReturn(true);
 		$this->serializer = $this->createMock(BookSerializer::class);
 		$this->serializer->method('serializeWithProgress')->willReturn(['fileId' => 5]);
 		$this->jobList = $this->createMock(IJobList::class);
 		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->appConfig->method('getValueBool')->willReturnCallback(fn (): bool => $this->inline);
+		$this->appConfig->method('getValueInt')->willReturnCallback(fn (): int => $this->syncMaxMb);
 		$this->service = new TaskService($this->mapper, $this->editor, $this->convert, $this->library, $this->serializer, $this->jobList, $this->appConfig, $this->createMock(LoggerInterface::class));
+	}
+
+	/** A server without fastcgi_finish_request() (mod_php), whatever SAPI runs the tests. */
+	private function serviceWithoutFastcgi(): TaskService {
+		return new class($this->mapper, $this->editor, $this->convert, $this->library, $this->serializer, $this->jobList, $this->appConfig, $this->createMock(LoggerInterface::class)) extends TaskService {
+			#[\Override]
+			protected function canFinishRequest(): bool {
+				return false;
+			}
+		};
 	}
 
 	private function task(string $type = Task::TYPE_EDIT, array $request = ['etag' => 'e1']): Task {
@@ -256,12 +271,78 @@ class TaskServiceTest extends TestCase {
 		$this->addToAssertionCount(1);
 	}
 
-	public function testWithoutFastcgiTheTaskWaitsForTheBackgroundJob(): void {
-		if (function_exists('fastcgi_finish_request')) {
-			$this->markTestSkipped('fastcgi_finish_request exists in this SAPI');
-		}
+	public function testWithoutFastcgiALargeFileWaitsForTheBackgroundJob(): void {
+		$this->fileSize = 21 * 1024 * 1024;
 		$this->mapper->expects($this->once())->method('updateQueuedStep')->with(11, TaskService::STEP_WAITING);
-		$this->assertFalse($this->service->scheduleInline($this->task()));
+		$this->mapper->expects($this->never())->method('claim');
+		$this->jobList->expects($this->never())->method('remove');
+		$this->assertFalse($this->serviceWithoutFastcgi()->scheduleInline($this->task()));
+	}
+
+	public function testWithoutFastcgiASmallFileRunsInsideTheRequest(): void {
+		$this->fileSize = 20 * 1024 * 1024;
+		$this->mapper->method('findById')->willReturn($this->task());
+		$this->mapper->expects($this->once())->method('claim')->with(11)->willReturn(true);
+		$this->mapper->expects($this->never())->method('updateQueuedStep');
+		$this->editor->expects($this->once())->method('save')->willReturn(['book' => new Book(), 'warnings' => []]);
+		$this->mapper->expects($this->once())->method('finish')->with(11, Task::STATUS_DONE, $this->anything(), null, $this->anything());
+		$this->jobList->expects($this->once())->method('remove')->with(RunTaskJob::class, ['taskId' => 11]);
+		$this->assertTrue($this->serviceWithoutFastcgi()->scheduleInline($this->task()));
+	}
+
+	public function testWithoutFastcgiTheSizeLimitComesFromTheConfig(): void {
+		$this->fileSize = 80 * 1024 * 1024;
+		$this->syncMaxMb = 100;
+		$this->mapper->method('findById')->willReturn($this->task());
+		$this->mapper->expects($this->once())->method('claim')->willReturn(true);
+		$this->editor->method('save')->willReturn(['book' => new Book(), 'warnings' => []]);
+		$this->assertTrue($this->serviceWithoutFastcgi()->scheduleInline($this->task()));
+	}
+
+	public function testWithoutFastcgiTheLimitZeroLeavesEveryTaskToTheBackgroundJob(): void {
+		$this->fileSize = 1;
+		$this->syncMaxMb = 0;
+		$this->mapper->expects($this->once())->method('updateQueuedStep')->with(11, TaskService::STEP_WAITING);
+		$this->mapper->expects($this->never())->method('claim');
+		$this->assertFalse($this->serviceWithoutFastcgi()->scheduleInline($this->task()));
+	}
+
+	public function testWithoutFastcgiOnlyASmallBulkTaskRunsInsideTheRequest(): void {
+		$small = $this->task(Task::TYPE_BULK, ['fileIds' => range(1, 50)]);
+		$large = $this->task(Task::TYPE_BULK, ['fileIds' => range(1, 51)]);
+		$this->mapper->method('findById')->willReturn($small);
+		$this->mapper->expects($this->once())->method('claim')->willReturn(true);
+		$this->editor->expects($this->once())->method('bulkMetadata')->willReturn(['updated' => 50, 'unchanged' => 0, 'failed' => [], 'writeQueued' => false]);
+		$this->mapper->expects($this->once())->method('updateQueuedStep')->with(11, TaskService::STEP_WAITING);
+		$service = $this->serviceWithoutFastcgi();
+		$this->assertTrue($service->scheduleInline($small));
+		$this->assertFalse($service->scheduleInline($large));
+	}
+
+	public function testCancelFailsAWaitingTaskAndRemovesTheJob(): void {
+		$cancelled = $this->task();
+		$cancelled->setStatus(Task::STATUS_FAILED);
+		$cancelled->setError(Task::ERROR_CANCELLED);
+		$this->mapper->method('findByUserAndId')->willReturnOnConsecutiveCalls($this->task(), $cancelled);
+		$this->mapper->expects($this->once())->method('cancelQueued')->with(11)->willReturn(true);
+		$this->jobList->expects($this->once())->method('remove')->with(RunTaskJob::class, ['taskId' => 11]);
+		$task = $this->service->cancel('u', 11);
+		$this->assertNotNull($task);
+		$this->assertSame(Task::STATUS_FAILED, $task->getStatus());
+	}
+
+	public function testCancelLeavesARunningTaskAlone(): void {
+		$this->mapper->method('findByUserAndId')->willReturn($this->task());
+		$this->mapper->method('cancelQueued')->willReturn(false);
+		$this->jobList->expects($this->never())->method('remove');
+		$this->assertNull($this->service->cancel('u', 11));
+	}
+
+	public function testCancelOfAForeignTaskThrows(): void {
+		$this->mapper->method('findByUserAndId')->willThrowException(new DoesNotExistException('x'));
+		$this->mapper->expects($this->never())->method('cancelQueued');
+		$this->expectException(DoesNotExistException::class);
+		$this->service->cancel('mallory', 11);
 	}
 
 	public function testInlineCanBeDisabledByConfig(): void {

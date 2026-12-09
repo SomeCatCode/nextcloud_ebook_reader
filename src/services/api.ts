@@ -35,6 +35,7 @@ import type {
 	SeriesEntry,
 	SeriesQuery,
 	Settings,
+	SettingsPatch,
 	ShareCreated,
 	Sharee,
 	ShareOverview,
@@ -435,7 +436,7 @@ export function getSettings(): Promise<Settings> {
  *
  * @param settings
  */
-export function putSettings(settings: Partial<Settings>): Promise<Settings> {
+export function putSettings(settings: SettingsPatch): Promise<Settings> {
 	return request<Settings>('put', '/settings', { body: settings })
 }
 
@@ -579,10 +580,27 @@ export function getTask(taskId: number): Promise<Task> {
 	return request<Task>('get', `/tasks/${taskId}`)
 }
 
+/** Running and queued tasks of the user. `now` is the server time in ms (the clock of `createdAt`). */
+export async function listActiveTasksWithTime(): Promise<{ tasks: Task[], now: number | null }> {
+	const data = await request<{ tasks: Task[], now?: number } | Task[]>('get', '/tasks', { params: { active: 1 } })
+	if (Array.isArray(data)) {
+		return { tasks: data, now: null }
+	}
+	return { tasks: data?.tasks ?? [], now: typeof data?.now === 'number' ? data.now : null }
+}
+
 /** Running and queued tasks of the user. */
 export async function listActiveTasks(): Promise<Task[]> {
-	const data = await request<{ tasks: Task[] } | Task[]>('get', '/tasks', { params: { active: 1 } })
-	return Array.isArray(data) ? data : (data?.tasks ?? [])
+	return (await listActiveTasksWithTime()).tasks
+}
+
+/**
+ * Cancels a task that still waits for its run. Rejects with ConflictError when the task runs already or has ended.
+ *
+ * @param taskId
+ */
+export function cancelTask(taskId: number): Promise<Task> {
+	return request<Task>('delete', `/tasks/${taskId}`)
 }
 
 /**

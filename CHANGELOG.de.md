@@ -7,8 +7,32 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unreleased]
 
+## 1.0.4 – 2026-12-09
+
+### Hinzugefügt
+- **Hochgeladene Bücher in Ordner einsortieren** ([#86](https://github.com/SomeCatCode/nextcloud_ebook_reader/issues/86)). Nach einem Upload in der App kann sich „Umbenennen / organisieren“ für die neuen Bücher öffnen. Der Dialog zeigt das Ziel jedes Buchs. Die Bücher werden erst nach „Anwenden“ verschoben.
+  - **Neuer Schalter „Neue Bücher nach dem Upload in Ordner einsortieren“.** Der Schalter ist in den Einstellungen und im Upload-Feld. Mit eingeschaltetem Schalter öffnet sich der Dialog nach jedem Upload. Mit ausgeschaltetem Schalter zeigt das Upload-Feld die Schaltfläche „In Ordner einsortieren…“.
+  - **Der Dialog merkt sich das Muster.** „Umbenennen / organisieren“ beginnt mit dem Muster und dem Zielordner der letzten Verwendung. Die Einstellungen haben das neue Feld „Muster für Ordner und Dateinamen“, um das Muster vorab festzulegen.
+  - **Große Dateien funktionieren sofort.** Der Server liest eine Datei über 20 MB in einer Hintergrundaufgabe ein. „Umbenennen / organisieren“ liest eine solche Datei jetzt selbst ein, damit ein neuer Upload nicht „Book not found“ zeigt.
+  - API: `GET` und `PUT /api/v1/settings` haben das neue Feld `organize` (`pattern`, `targetFolder`, `afterUpload`).
+  - Die neuen Texte sind in alle 12 Sprachen übersetzt.
+
+### Behoben
+- **Aufgaben warten auf Servern ohne PHP-FPM nicht mehr ohne Ende** ([#85](https://github.com/SomeCatCode/nextcloud_ebook_reader/issues/85)). Speichern im Editor, Konvertieren und „Metadaten in die Datei schreiben“ laufen als Aufgabe. Auf einem Server ohne PHP-FPM (zum Beispiel Apache mit `mod_php`, das Docker-Image `nextcloud:apache`) wartete jede Aufgabe auf eine Hintergrundaufgabe von Nextcloud. Wenn die Hintergrundaufgaben nicht liefen, startete die Aufgabe nie. Das Banner „1 Aufgabe läuft auf dem Server…“ blieb in der Bibliothek stehen.
+  - **Kleine Aufgaben laufen sofort.** Auf einem Server ohne PHP-FPM läuft eine Aufgabe für eine Datei bis 20 MB jetzt in der Anfrage. Eine Sammelbearbeitung mit höchstens 50 Büchern läuft ebenfalls in der Anfrage. Nur größere Aufgaben warten auf die Hintergrundaufgabe. Der neue App-Konfigurationsschlüssel `sync_task_max_mb` ändert die Grenze (`0` = alle Aufgaben warten auf die Hintergrundaufgabe).
+  - **„Abbrechen“ im Banner.** Das Banner in der Bibliothek zeigt die Schaltfläche „Abbrechen“ für Aufgaben, die noch nicht gestartet sind. Eine Aufgabe, die schon läuft, wird nicht abgebrochen.
+  - **Hinweis nach 2 Minuten.** Wenn eine Aufgabe länger als 2 Minuten wartet, erklärt das Banner, dass die Hintergrundaufgaben von Nextcloud die Aufgabe starten und dass der Administrator die Hintergrundaufgaben (Cron) prüfen muss.
+  - **Schritt-Texte in allen 12 Sprachen.** Die Fortschrittsanzeige zeigte den Schritt einer Aufgabe nur auf Englisch (zum Beispiel „Waiting for background job“, „Writing page 3 of 40“). Die Oberfläche übersetzt diese Texte jetzt.
+  - API: `DELETE /api/v1/tasks/{taskId}` bricht eine wartende Aufgabe ab. `GET /api/v1/tasks` liefert das neue Feld `now` (Serverzeit in Millisekunden).
+- **Editor: das Feld „Beschreibung“ nutzt die volle Breite.** Der Text im Feld war nur 130 px breit, und das Feld zeigte einen zweiten Rahmen im Rahmen. Ein Stil des Nextcloud-Kerns für editierbare Elemente verursachte beides. Die App setzt jetzt Breite, Außenabstand und Rahmen des Feldes selbst.
+- **Editor: klarere Seitenkacheln im Tab „Seiten“.** Das Auswahlfeld und die Schaltfläche „Als Cover verwenden“ standen nebeneinander und nicht auf einer Linie. Das Auswahlfeld wirkte wie ein Schalter für das Cover. Das Auswahlfeld und die Seitenzahl stehen jetzt in einer eigenen Zeile über dem Vorschaubild. „Als Cover verwenden“ ist eine kleine Schaltfläche mit Rahmen unter dem Vorschaubild, mit kleinerem Text. Die Kachel der Cover-Seite zeigt die Marke „Cover“ in der Akzentfarbe. Die Kacheln sind etwas breiter, damit der Text der Schaltfläche passt.
+- **Bibliothek: das Aufgaben-Banner nutzt die volle Breite.** Der Fortschrittsbalken und die Schaltfläche „Abbrechen“ nutzten nur einen Teil des Banners.
+- **Editor: kein waagerechter Rollbalken im Dialog „Wird gespeichert…“.** Die Fortschrittsanzeige war breiter als der Dialog.
+
 ### Sicherheit
 - **`cross-spawn` 7.1.2.** Die Version behebt eine Lücke beim Starten von Batch-Dateien unter Windows. Das Paket läuft nur beim Linten (`eslint`) und ist nicht im ausgelieferten Paket.
+- **`minimatch` 11.0.12 und `webdav` 5.12.0.** `minimatch` hatte mehrere Lücken bei der Verarbeitung von Glob-Mustern (Denial of Service, falsches Ergebnis von `minimatch.escape()`). Das ausgelieferte Paket enthält `minimatch` über `webdav` (Ordnerauswahl). Die App übergibt keine Glob-Muster an `webdav`. `package.json` setzt `minimatch` jetzt für alle Pakete auf Version 11.0.12 oder neuer (`overrides`).
+- **`ws` 8.23.1.** Das Paket läuft nur in den Tests (`jsdom`) und ist nicht im ausgelieferten Paket.
 
 ### Geändert
 - **Changelog auf Englisch und Deutsch.** `CHANGELOG.md` ist jetzt englisch. `CHANGELOG.de.md` ist die deutsche Fassung. Die Einträge ab Version 1.0.0 gibt es in beiden Sprachen, ältere Einträge nur auf Deutsch. Der Nextcloud App Store zeigt damit den englischen Text als Standard und den deutschen Text für deutsche Nutzer. Das GitHub-Release nutzt den englischen Text. Das App-Paket enthält beide Dateien.

@@ -128,6 +128,11 @@ function exec(cmd: string, arg?: string): void {
 	}
 
 	&__area {
+		// Nextcloud core styles div[contenteditable] like an input (width 130px, own border and margin).
+		width: 100%;
+		margin: 0;
+		border: 0;
+		border-radius: 0;
 		min-height: 140px;
 		max-height: 360px;
 		overflow-y: auto;
