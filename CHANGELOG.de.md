@@ -7,6 +7,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unreleased]
 
+## 1.0.4 – 2026-12-09
+
 ### Hinzugefügt
 - **Hochgeladene Bücher in Ordner einsortieren** ([#86](https://github.com/SomeCatCode/nextcloud_ebook_reader/issues/86)). Nach einem Upload in der App kann sich „Umbenennen / organisieren“ für die neuen Bücher öffnen. Der Dialog zeigt das Ziel jedes Buchs. Die Bücher werden erst nach „Anwenden“ verschoben.
   - **Neuer Schalter „Neue Bücher nach dem Upload in Ordner einsortieren“.** Der Schalter ist in den Einstellungen und im Upload-Feld. Mit eingeschaltetem Schalter öffnet sich der Dialog nach jedem Upload. Mit ausgeschaltetem Schalter zeigt das Upload-Feld die Schaltfläche „In Ordner einsortieren…“.
