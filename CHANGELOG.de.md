@@ -7,6 +7,14 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unreleased]
 
+### Behoben
+- **Aufgaben warten auf Servern ohne PHP-FPM nicht mehr ohne Ende** ([#85](https://github.com/SomeCatCode/nextcloud_ebook_reader/issues/85)). Speichern im Editor, Konvertieren und „Metadaten in die Datei schreiben“ laufen als Aufgabe. Auf einem Server ohne PHP-FPM (zum Beispiel Apache mit `mod_php`, das Docker-Image `nextcloud:apache`) wartete jede Aufgabe auf eine Hintergrundaufgabe von Nextcloud. Wenn die Hintergrundaufgaben nicht liefen, startete die Aufgabe nie. Das Banner „1 Aufgabe läuft auf dem Server…“ blieb in der Bibliothek stehen.
+  - **Kleine Aufgaben laufen sofort.** Auf einem Server ohne PHP-FPM läuft eine Aufgabe für eine Datei bis 20 MB jetzt in der Anfrage. Eine Sammelbearbeitung mit höchstens 50 Büchern läuft ebenfalls in der Anfrage. Nur größere Aufgaben warten auf die Hintergrundaufgabe. Der neue App-Konfigurationsschlüssel `sync_task_max_mb` ändert die Grenze (`0` = alle Aufgaben warten auf die Hintergrundaufgabe).
+  - **„Abbrechen“ im Banner.** Das Banner in der Bibliothek zeigt die Schaltfläche „Abbrechen“ für Aufgaben, die noch nicht gestartet sind. Eine Aufgabe, die schon läuft, wird nicht abgebrochen.
+  - **Hinweis nach 2 Minuten.** Wenn eine Aufgabe länger als 2 Minuten wartet, erklärt das Banner, dass die Hintergrundaufgaben von Nextcloud die Aufgabe starten und dass der Administrator die Hintergrundaufgaben (Cron) prüfen muss.
+  - **Schritt-Texte in allen 12 Sprachen.** Die Fortschrittsanzeige zeigte den Schritt einer Aufgabe nur auf Englisch (zum Beispiel „Waiting for background job“, „Writing page 3 of 40“). Die Oberfläche übersetzt diese Texte jetzt.
+  - API: `DELETE /api/v1/tasks/{taskId}` bricht eine wartende Aufgabe ab. `GET /api/v1/tasks` liefert das neue Feld `now` (Serverzeit in Millisekunden).
+
 ### Sicherheit
 - **`cross-spawn` 7.1.2.** Die Version behebt eine Lücke beim Starten von Batch-Dateien unter Windows. Das Paket läuft nur beim Linten (`eslint`) und ist nicht im ausgelieferten Paket.
 

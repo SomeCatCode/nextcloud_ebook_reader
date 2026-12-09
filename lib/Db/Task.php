@@ -50,6 +50,8 @@ class Task extends Entity {
 	public const STATUS_RUNNING = 'running';
 	public const STATUS_DONE = 'done';
 	public const STATUS_FAILED = 'failed';
+	/** error text of a task the user cancelled while it waited */
+	public const ERROR_CANCELLED = 'The task was cancelled.';
 
 	protected string $userId = '';
 	protected int $fileId = 0;

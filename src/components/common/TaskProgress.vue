@@ -22,6 +22,7 @@ import { translate as t } from '@nextcloud/l10n'
 import { computed } from 'vue'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import NcProgressBar from '@nextcloud/vue/components/NcProgressBar'
+import { translateStep } from '../../services/taskSteps.ts'
 
 const props = defineProps<{
 	/** 0..1 */
@@ -35,7 +36,7 @@ const props = defineProps<{
 const percent = computed(() => Math.max(0, Math.min(100, Math.round((props.progress || 0) * 100))))
 const label = computed(() => {
 	if (props.step) {
-		return props.step
+		return translateStep(props.step)
 	}
 	return props.status === 'queued' ? t('ebookreader', 'Waiting for the server…') : t('ebookreader', 'Working…')
 })

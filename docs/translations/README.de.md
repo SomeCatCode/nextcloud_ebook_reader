@@ -320,6 +320,7 @@ Hinweis: Diese Apps synchronisieren den Lesefortschritt nicht über OPDS. Der Le
 | `comic_cache_mb` | `2048` | Cache für skalierte Comic-Seiten in den App-Daten; über dieser Größe löscht die App die ältesten Seiten |
 | `opds_enabled` | `true` | OPDS-Katalog auf diesem Server erlaubt (jeder Benutzer schaltet ihn zusätzlich selbst ein) |
 | `async_inline` | `true` | Speichern und Konvertieren direkt nach der Antwort im selben PHP-Prozess ausführen (PHP-FPM); `false` überlässt das dem Hintergrundjob |
+| `sync_task_max_mb` | `20` | nur für Server ohne PHP-FPM (zum Beispiel Apache mit `mod_php`): Speichern und Konvertieren von Dateien bis zu dieser Größe laufen in der Anfrage; größere Dateien warten auf den Hintergrundjob; `0` überlässt alle dem Hintergrundjob |
 
 ```sh
 sudo -u www-data php occ config:app:set ebookreader archive_cache_mb --value=4096 --type=integer
@@ -328,11 +329,12 @@ sudo -u www-data php occ config:app:set ebookreader archive_cache_mb --value=409
 ### Große Bibliotheken und große Dateien
 
 - **Cron:** Nutze System-Cron alle 5 Minuten (`*/5 * * * * php -f /var/www/nextcloud/cron.php`). Dateien über 20 MB liest die App im Hintergrund ein.
-- **Hintergrundaufgaben:** Speichern im Editor, Konvertieren und Bildoptimierung laufen als Hintergrundaufgabe mit Fortschritt. Unter PHP-FPM startet eine Aufgabe direkt nach der Antwort. Unter `mod_php` startet der nächste Cron-Lauf die Aufgabe, oder ein dauerhafter Worker:
+- **Hintergrundaufgaben:** Speichern im Editor, Konvertieren und Bildoptimierung laufen als Hintergrundaufgabe mit Fortschritt. Unter PHP-FPM startet eine Aufgabe direkt nach der Antwort. Unter `mod_php` (zum Beispiel das Docker-Image `nextcloud:apache`) läuft eine Aufgabe für eine Datei bis 20 MB in der Anfrage (`sync_task_max_mb`). Eine Aufgabe für eine größere Datei startet der nächste Cron-Lauf, oder ein dauerhafter Worker:
   ```sh
   sudo -u www-data php occ background-job:worker -t 3600 'OCA\EbookReader\BackgroundJob\RunTaskJob'
   ```
   Richte den Worker als systemd-Dienst ein, der automatisch neu startet. Stelle sicher, dass `request_terminate_timeout` von PHP-FPM lange Aufgaben nicht abbricht.
+  Eine Aufgabe, die auf ihren Start wartet, kannst du in der Bibliothek abbrechen. Nach 2 Minuten zeigt die Bibliothek einen Hinweis auf die Hintergrundaufgaben.
 - **Externer Speicher:** Wenn Bücher auf lokalem, unverschlüsseltem Speicher liegen, liest die App sie direkt. Sonst kopiert die App jede Dateiversion höchstens einmal in den Archiv-Cache (`archive_cache_mb`, im temporären Verzeichnis).
 
 ## Datenablage

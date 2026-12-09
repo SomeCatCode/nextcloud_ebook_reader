@@ -447,6 +447,8 @@ export interface TaskResult {
 	fileId?: number
 	path?: string
 	code?: number
+	/** the user cancelled the task while it waited for its start */
+	cancelled?: boolean
 	/** bulk: counters of the bulk metadata edit */
 	updated?: number
 	unchanged?: number
