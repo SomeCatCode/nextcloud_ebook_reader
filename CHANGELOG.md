@@ -29,6 +29,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ### Security
 - **`cross-spawn` 7.1.2.** The version fixes a vulnerability that occurs when batch files start on Windows. The package runs only during linting (`eslint`) and is not in the shipped package.
+- **`minimatch` 11.0.12 and `webdav` 5.12.0.** `minimatch` had several vulnerabilities in the handling of glob patterns (denial of service, wrong result of `minimatch.escape()`). The shipped package contains `minimatch` through `webdav` (folder picker). The app passes no glob patterns to `webdav`. `package.json` now sets `minimatch` to version 11.0.12 or newer for all packages (`overrides`).
+- **`ws` 8.23.1.** The package runs only during the tests (`jsdom`) and is not in the shipped package.
 
 ### Changed
 - **Changelog in English and German.** `CHANGELOG.md` is now in English. `CHANGELOG.de.md` is the German version. The entries from version 1.0.0 are available in both languages, older entries in German only. The Nextcloud App Store now shows the English text by default and the German text to German users. The GitHub release uses the English text. The app package contains both files.
